@@ -226,9 +226,9 @@ async function findRefreshButton(): Promise<RefreshButtonProbe> {
         return element.getBoundingClientRect().width > 0;
       }
 
-      function findButton(): Element | undefined {
+      function findButton(): Element | null {
         return [...document.querySelectorAll('.view-actions .clickable-icon')]
-          .find((candidate) => (candidate.getAttribute('aria-label') ?? '').toLowerCase().includes('refresh') && isOnScreen(candidate));
+          .find((candidate) => (candidate.getAttribute('aria-label') ?? '').toLowerCase().includes('refresh') && isOnScreen(candidate)) ?? null;
       }
 
       // Waiting for the PLUGIN'S button, not merely for the toolbar: the plugin

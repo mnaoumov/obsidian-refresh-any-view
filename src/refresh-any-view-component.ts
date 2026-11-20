@@ -165,7 +165,7 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
     try {
       await callback();
     } finally {
-      if (activeElement instanceof HTMLElement) {
+      if (activeElement?.instanceOf(HTMLElement)) {
         activeElement.focus();
       }
     }

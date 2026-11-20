@@ -1,10 +1,14 @@
 import type { App } from 'obsidian';
 
-import { Notice } from 'obsidian';
 import {
   configureCommunityPlugin,
   installConfigureEnableCommunityPlugin
 } from '@mnaoumov/obsidian-lib/community-plugins';
+import {
+  asCodeBlock,
+  createFragmentWithCodeBlocks
+} from '@mnaoumov/obsidian-lib/html-element';
+import { Notice } from 'obsidian';
 
 // The plugin's manifest id is `refresh-preview`, not the repo name — commands and `data.json` are
 // keyed by it.
@@ -13,11 +17,11 @@ const DATAVIEW_PLUGIN_ID = 'dataview';
 const DATAVIEW_PLUGIN_NAME = 'Dataview';
 
 interface DemoSettingsPatch {
-  autoRefreshIntervalInSeconds?: number;
-  autoRefreshMode?: string;
-  shouldAutoRefreshMarkdownViewInSourceMode?: boolean;
-  shouldAutoRefreshOnFileChange?: boolean;
-  shouldUseQuickMarkdownViewRefresh?: boolean;
+  readonly autoRefreshIntervalInSeconds?: number;
+  readonly autoRefreshMode?: string;
+  readonly shouldAutoRefreshMarkdownViewInSourceMode?: boolean;
+  readonly shouldAutoRefreshOnFileChange?: boolean;
+  readonly shouldUseQuickMarkdownViewRefresh?: boolean;
 }
 
 /**
@@ -27,7 +31,7 @@ interface DemoSettingsPatch {
  * change applies live — no window reload, and no writing `data.json` behind a running plugin's back
  * (which it would overwrite from memory as it unloads).
  *
- * Manual equivalent: change the same setting in **Settings -> Community plugins -> Refresh Any View**.
+ * Manual equivalent: change the same setting in **Settings -> Community plugins -> `Refresh Any View`**.
  */
 export async function changeSettings(app: App, patch: DemoSettingsPatch): Promise<void> {
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: patch });
@@ -45,9 +49,9 @@ export async function changeSettings(app: App, patch: DemoSettingsPatch): Promis
  * enable it.
  */
 export async function installDataview(app: App): Promise<void> {
-  new Notice(createPluginNameFragment('Installing ', '...'));
+  new Notice(createFragmentWithCodeBlocks(`Installing ${asCodeBlock(DATAVIEW_PLUGIN_NAME)}...`));
   await installConfigureEnableCommunityPlugin({ app, pluginId: DATAVIEW_PLUGIN_ID });
-  new Notice(createPluginNameFragment('', ' is enabled. Switch this note to Reading mode to see a live timestamp.'));
+  new Notice(createFragmentWithCodeBlocks(`${asCodeBlock(DATAVIEW_PLUGIN_NAME)} is enabled. Switch this note to Reading mode to see a live timestamp.`));
 }
 
 /**
@@ -69,20 +73,8 @@ export async function openInReadingMode(app: App, notePath: string): Promise<voi
  * Runs the plugin's `Refresh active view` command.
  *
  * Manual equivalent: the circular-arrows button in the view's top-right toolbar, or
- * **Refresh Any View: Refresh active view** in the Command Palette.
+ * `Refresh Any View: Refresh active view` in the Command Palette.
  */
 export function refreshActiveView(app: App): void {
   app.commands.executeCommandById(`${PLUGIN_ID}:refresh-active-view`);
-}
-
-/**
- * Builds a notice that shows `Dataview`'s name as code. Built by hand rather than with the library's
- * html-element helpers, because the copy `CodeScript Toolkit` serves to vault scripts does not export them.
- */
-function createPluginNameFragment(prefix: string, suffix: string): DocumentFragment {
-  return createFragment((fragment) => {
-    fragment.appendText(prefix);
-    fragment.createEl('code', { text: DATAVIEW_PLUGIN_NAME });
-    fragment.appendText(suffix);
-  });
 }
