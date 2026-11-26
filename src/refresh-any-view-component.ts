@@ -19,6 +19,7 @@ import {
 } from 'obsidian';
 
 import type { PluginSettingsComponent } from './plugin-settings-component.ts';
+import type { ViewTypeDisplay } from './view-type-display.ts';
 
 import { WorkspaceLeafOnOpenTabHeaderMenuPatchComponent } from './patches/workspace-leaf-on-open-tab-header-menu-patch-component.ts';
 import { AutoRefreshMode } from './plugin-settings.ts';
@@ -26,6 +27,7 @@ import { AutoRefreshMode } from './plugin-settings.ts';
 interface RefreshAnyViewComponentConstructorParams {
   readonly app: App;
   readonly pluginSettingsComponent: PluginSettingsComponent;
+  readonly viewTypeDisplay: ViewTypeDisplay;
 }
 
 export class RefreshAnyViewComponent extends LayoutReadyComponent {
@@ -33,10 +35,12 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
 
   private readonly itemViews = new WeakSet<ItemView>();
   private readonly pluginSettingsComponent: PluginSettingsComponent;
+  private readonly viewTypeDisplay: ViewTypeDisplay;
 
   public constructor(params: RefreshAnyViewComponentConstructorParams) {
     super(params.app);
     this.pluginSettingsComponent = params.pluginSettingsComponent;
+    this.viewTypeDisplay = params.viewTypeDisplay;
   }
 
   public getActiveView(): null | View {
@@ -141,7 +145,7 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
       })
     );
 
-    this.addChild(new WorkspaceLeafOnOpenTabHeaderMenuPatchComponent(this));
+    this.addChild(new WorkspaceLeafOnOpenTabHeaderMenuPatchComponent(this, this.viewTypeDisplay));
   }
 
   private canAutoRefreshView(view: View): boolean {

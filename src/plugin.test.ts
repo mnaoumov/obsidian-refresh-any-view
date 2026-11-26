@@ -22,6 +22,7 @@ import {
 
 import type { RefreshAnyViewComponent } from './refresh-any-view-component.ts';
 
+import { CopyActiveViewTypeCommandHandler } from './command-handlers/copy-active-view-type-command-handler.ts';
 import { RefreshActiveViewCommandHandler } from './command-handlers/refresh-active-view-command-handler.ts';
 import { RefreshAllOpenViewsCommandHandler } from './command-handlers/refresh-all-open-views-command-handler.ts';
 import { RefreshAllVisibleViewsCommandHandler } from './command-handlers/refresh-all-visible-views-command-handler.ts';
@@ -68,6 +69,10 @@ vi.mock('./plugin-settings-tab.ts', () => ({
 interface RefreshAnyViewComponentHolder {
   readonly refreshAnyViewComponent: RefreshAnyViewComponent;
 }
+
+vi.mock('./command-handlers/copy-active-view-type-command-handler.ts', () => ({
+  CopyActiveViewTypeCommandHandler: vi.fn()
+}));
 
 vi.mock('./command-handlers/refresh-active-view-command-handler.ts', () => ({
   RefreshActiveViewCommandHandler: vi.fn()
@@ -131,14 +136,15 @@ describe('Plugin', () => {
     }
   });
 
-  it('should register all five command handlers with the command handler component', async () => {
+  it('should register all six command handlers with the command handler component', async () => {
     await createLoadedPlugin();
 
-    // The base separately auto-registers its own handler, so assert the plugin's own registration by its five handlers rather than the total call count.
+    // The base separately auto-registers its own handler, so assert the plugin's own registration by its six handlers rather than the total call count.
     expect(buildPluginCommandHandlers()).toStrictEqual([
       expect.any(RefreshActiveViewCommandHandler),
       expect.any(RefreshAllVisibleViewsCommandHandler),
       expect.any(RefreshAllOpenViewsCommandHandler),
+      expect.any(CopyActiveViewTypeCommandHandler),
       expect.any(OpenBugReportCommandHandler),
       expect.any(OpenDemoVaultCommandHandler)
     ]);

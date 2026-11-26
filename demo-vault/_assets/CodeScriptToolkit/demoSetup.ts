@@ -39,6 +39,15 @@ export async function changeSettings(app: App, patch: DemoSettingsPatch): Promis
 }
 
 /**
+ * Runs the plugin's `Copy active view type` command.
+ *
+ * Manual equivalent: `Refresh Any View: Copy active view type` in the Command Palette.
+ */
+export function copyActiveViewType(app: App): void {
+  app.commands.executeCommandById(`${PLUGIN_ID}:copy-active-view-type`);
+}
+
+/**
  * Installs and enables `Dataview`, so this vault has some genuinely dynamic content to refresh.
  *
  * Without it the `dataviewjs` block below renders as a plain code fence and there is nothing stale to
