@@ -543,6 +543,45 @@ describe('RefreshAnyViewComponent', () => {
       const view = createMarkdownView({ mode: 'preview', viewType: 'markdown' }, leaf);
       expect(testable(component).canAutoRefreshView(view)).toBe(true);
     });
+
+    it('should return false for a note whose frontmatter property is false', () => {
+      const component = createLoadedComponent();
+      stubFrontmatter({ 'auto-refresh': false });
+      const view = createFileView({ file: castTo<TAbstractFile>({ path: 'heavy.md' }), viewType: 'test' }, createLeafStub({}));
+      expect(testable(component).canAutoRefreshView(view)).toBe(false);
+    });
+
+    it('should return true for a note whose frontmatter property is true even when its view type is excluded', () => {
+      const component = createLoadedComponent();
+      mockSettings.excludeViewTypesForAutoRefresh = ['test'];
+      stubFrontmatter({ 'auto-refresh': true });
+      const view = createFileView({ file: castTo<TAbstractFile>({ path: 'live.md' }), viewType: 'test' }, createLeafStub({}));
+      expect(testable(component).canAutoRefreshView(view)).toBe(true);
+    });
+
+    it('should fall back to the view type filters when the note has no override', () => {
+      const component = createLoadedComponent();
+      mockSettings.excludeViewTypesForAutoRefresh = ['test'];
+      stubFrontmatter({ other: true });
+      const view = createFileView({ file: castTo<TAbstractFile>({ path: 'plain.md' }), viewType: 'test' }, createLeafStub({}));
+      expect(testable(component).canAutoRefreshView(view)).toBe(false);
+    });
+
+    it('should ignore the frontmatter property when its name setting is empty', () => {
+      const component = createLoadedComponent();
+      mockSettings.autoRefreshFrontmatterPropertyName = '';
+      stubFrontmatter({ 'auto-refresh': false });
+      const view = createFileView({ file: castTo<TAbstractFile>({ path: 'heavy.md' }), viewType: 'test' }, createLeafStub({}));
+      expect(testable(component).canAutoRefreshView(view)).toBe(true);
+    });
+
+    it('should ignore the override for a FileView with no file', () => {
+      const component = createLoadedComponent();
+      const getFileCache = stubFrontmatter({ 'auto-refresh': false });
+      const view = createFileView({ file: null, viewType: 'test' }, createLeafStub({}));
+      expect(testable(component).canAutoRefreshView(view)).toBe(true);
+      expect(getFileCache).not.toHaveBeenCalled();
+    });
   });
 
   describe('loadDeferredViews', () => {
@@ -908,6 +947,7 @@ function realLeaf(): WorkspaceLeaf {
 
 function resetSettings(): void {
   const defaults = new PluginSettings();
+  mockSettings.autoRefreshFrontmatterPropertyName = defaults.autoRefreshFrontmatterPropertyName;
   mockSettings.autoRefreshIntervalInSeconds = defaults.autoRefreshIntervalInSeconds;
   mockSettings.autoRefreshMode = defaults.autoRefreshMode;
   mockSettings.excludeViewTypesForAutoRefresh = [];
@@ -917,6 +957,12 @@ function resetSettings(): void {
   mockSettings.shouldLoadDeferredViewsOnAutoRefresh = defaults.shouldLoadDeferredViewsOnAutoRefresh;
   mockSettings.shouldLoadDeferredViewsOnStart = defaults.shouldLoadDeferredViewsOnStart;
   mockSettings.shouldUseQuickMarkdownViewRefresh = defaults.shouldUseQuickMarkdownViewRefresh;
+}
+
+function stubFrontmatter(frontmatter: Record<string, unknown>): ReturnType<typeof vi.fn> {
+  const getFileCache = vi.fn(() => ({ frontmatter }));
+  appMock.metadataCache.getFileCache = castTo<typeof appMock.metadataCache.getFileCache>(getFileCache);
+  return getFileCache;
 }
 
 function testable(component: RefreshAnyViewComponent): Testable {

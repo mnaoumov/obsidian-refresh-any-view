@@ -84,6 +84,7 @@ describe('PluginSettingsTab', () => {
     expect(boundKeys).toContain('autoRefreshIntervalInSeconds');
     expect(boundKeys).toContain('includeViewTypesForAutoRefresh');
     expect(boundKeys).toContain('excludeViewTypesForAutoRefresh');
+    expect(boundKeys).toContain('autoRefreshFrontmatterPropertyName');
   });
 
   it('should drive the auto refresh mode dropdown converters and visibility toggling', () => {

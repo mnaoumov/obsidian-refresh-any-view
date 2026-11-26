@@ -44,6 +44,8 @@ Manual equivalent: turn **Should auto refresh on file change** off again and set
   - if non-empty, only these view types are auto-refreshed.
 - `excludeViewTypesForAutoRefresh`
   - view types to never auto-refresh.
+- `autoRefreshFrontmatterPropertyName`
+  - the frontmatter property a single note uses to override the lists above (default `auto-refresh`). `auto-refresh: false` keeps that note out of timer and file-change refresh; `auto-refresh: true` auto-refreshes it even when its view type is excluded. Leave the setting empty to ignore the property.
 
 ## Deferred views
 
