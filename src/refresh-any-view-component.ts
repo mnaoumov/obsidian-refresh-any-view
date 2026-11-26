@@ -21,6 +21,7 @@ import {
 import type { PluginSettingsComponent } from './plugin-settings-component.ts';
 import type { ViewTypeDisplay } from './view-type-display.ts';
 
+import { getNoteAutoRefreshOverride } from './note-auto-refresh-override.ts';
 import { WorkspaceLeafOnOpenTabHeaderMenuPatchComponent } from './patches/workspace-leaf-on-open-tab-header-menu-patch-component.ts';
 import { AutoRefreshMode } from './plugin-settings.ts';
 
@@ -149,7 +150,12 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
   }
 
   private canAutoRefreshView(view: View): boolean {
-    if (!this.pluginSettingsComponent.settings.isViewTypeIncluded(view.getViewType())) {
+    const noteOverride = this.getNoteOverride(view);
+    if (noteOverride === false) {
+      return false;
+    }
+
+    if (noteOverride !== true && !this.pluginSettingsComponent.settings.isViewTypeIncluded(view.getViewType())) {
       return false;
     }
 
@@ -183,6 +189,12 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
       }
     });
     return leaves;
+  }
+
+  private getNoteOverride(view: View): boolean | null {
+    const file = view instanceof FileView ? view.file : null;
+    const frontmatter = file ? this.app.metadataCache.getFileCache(file)?.frontmatter : undefined;
+    return getNoteAutoRefreshOverride(frontmatter, this.pluginSettingsComponent.settings.autoRefreshFrontmatterPropertyName);
   }
 
   private handleLayoutChange(): void {

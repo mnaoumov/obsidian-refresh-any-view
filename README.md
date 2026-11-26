@@ -38,7 +38,7 @@ A copy of the vault ships with every release. You can access it via any of the f
 ## What it does
 
 - **Refresh in place** — a toolbar button on every view, plus commands for the active view, every visible view, or every open view. Your scroll position survives. [01 Refresh a view](<./demo-vault/01 Refresh a view.md>)
-- **Refresh automatically** — on file change, or on an interval, for content that should not wait for you to ask. [02 Settings](<./demo-vault/02 Settings.md>)
+- **Refresh automatically** — on file change, or on an interval, for content that should not wait for you to ask. A note can opt out with `auto-refresh: false` in its frontmatter, or opt in with `auto-refresh: true` when its view type is excluded. [02 Settings](<./demo-vault/02 Settings.md>)
 - **Show and copy a view's type** — **Show view type** in a tab's menu opens a dialog with the type and a copy button, and the `Refresh Any View: Copy active view type` command copies it straight away. [03 View type](<./demo-vault/03 View type.md>)
 
 ## See also

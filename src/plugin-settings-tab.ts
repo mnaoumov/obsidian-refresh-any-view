@@ -154,6 +154,25 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
             text.setPlaceholder('file-explorer\nsearch');
           });
         }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Frontmatter property that lets a single note override auto refresh.');
+          f.createEl('br');
+          appendCodeBlock(f, 'false');
+          f.appendText(' keeps the note out of auto refresh, ');
+          appendCodeBlock(f, 'true');
+          f.appendText(' auto refreshes it even when its view type is not included.');
+          f.createEl('br');
+          f.appendText('Leave empty to ignore the property.');
+        }),
+        name: 'Auto refresh frontmatter property',
+        render: (setting) => {
+          setting.addText((text) => {
+            this.bind({ propertyName: 'autoRefreshFrontmatterPropertyName', valueComponent: text });
+            text.setPlaceholder('auto-refresh');
+          });
+        }
       })
     ];
   }

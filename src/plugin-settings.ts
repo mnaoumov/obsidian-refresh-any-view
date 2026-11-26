@@ -6,6 +6,7 @@ export enum AutoRefreshMode {
 }
 
 export class PluginSettings {
+  public autoRefreshFrontmatterPropertyName = 'auto-refresh';
   // eslint-disable-next-line no-magic-numbers -- Magic numbers are OK in settings.
   public autoRefreshIntervalInSeconds = 5;
   public autoRefreshMode: AutoRefreshMode = AutoRefreshMode.Off;
