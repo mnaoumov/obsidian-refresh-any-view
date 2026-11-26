@@ -1,3 +1,4 @@
+import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
 import type { App } from 'obsidian';
 
 import { registerAsyncEvent } from '@mnaoumov/obsidian-lib/components/async-events-component';
@@ -27,25 +28,63 @@ import { AutoRefreshMode } from './plugin-settings.ts';
 
 interface RefreshAnyViewComponentConstructorParams {
   readonly app: App;
+  readonly pluginNoticeComponent: PluginNoticeComponent;
   readonly pluginSettingsComponent: PluginSettingsComponent;
   readonly viewTypeDisplay: ViewTypeDisplay;
 }
 
 export class RefreshAnyViewComponent extends LayoutReadyComponent {
-  private autoRefreshIntervalId: null | number = null;
+  /**
+   * Whether automatic refresh (timer and file change) is paused. A runtime state only: the settings are never
+   * changed, so resuming restores the configured behavior, and a restart starts unpaused.
+   *
+   * @returns Whether automatic refresh is paused.
+   */
+  public get isAutoRefreshPaused(): boolean {
+    return this._isAutoRefreshPaused;
+  }
 
+  private _isAutoRefreshPaused = false;
+  private autoRefreshIntervalId: null | number = null;
+  private readonly autoRefreshPauseChangeListeners = new Set<() => void>();
+  private readonly filePathsModifiedWhilePaused = new Set<string>();
   private readonly itemViews = new WeakSet<ItemView>();
+  private readonly pluginNoticeComponent: PluginNoticeComponent;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
   private readonly viewTypeDisplay: ViewTypeDisplay;
 
   public constructor(params: RefreshAnyViewComponentConstructorParams) {
     super(params.app);
+    this.pluginNoticeComponent = params.pluginNoticeComponent;
     this.pluginSettingsComponent = params.pluginSettingsComponent;
     this.viewTypeDisplay = params.viewTypeDisplay;
   }
 
   public getActiveView(): null | View {
     return this.app.workspace.getActiveViewOfType(View);
+  }
+
+  /**
+   * Whether any automatic refresh is configured: a timer mode other than `Off`, or refresh on file change.
+   *
+   * @returns Whether automatic refresh is configured.
+   */
+  public isAutoRefreshConfigured(): boolean {
+    const settings = this.pluginSettingsComponent.settings;
+    return settings.autoRefreshMode !== AutoRefreshMode.Off || settings.shouldAutoRefreshOnFileChange;
+  }
+
+  /**
+   * Registers a listener called whenever automatic refresh is paused or resumed.
+   *
+   * @param listener - The listener.
+   * @returns A function that removes the listener.
+   */
+  public onAutoRefreshPauseChange(listener: () => void): () => void {
+    this.autoRefreshPauseChangeListeners.add(listener);
+    return (): void => {
+      this.autoRefreshPauseChangeListeners.delete(listener);
+    };
   }
 
   public override onload(): void {
@@ -133,6 +172,44 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
     }
   }
 
+  /**
+   * Pauses automatic refresh, or resumes it. Resuming refreshes once what automatic refresh would have
+   * refreshed meanwhile: the views the timer covers, and the views of files changed while paused.
+   *
+   * Ported from `Dataview Toggle` (https://github.com/p1tt1/obsidian-dataview-toggle, MIT, copyright (c) 2026
+   * p1tt1; the full notice is in `toggle-auto-refresh-pause-command-handler.ts`), its `toggle` in `src/main.ts`,
+   * and generalized from pausing `Dataview` to pausing this plugin's own timer and file-change refresh.
+   */
+  public async toggleAutoRefreshPause(): Promise<void> {
+    this._isAutoRefreshPaused = !this._isAutoRefreshPaused;
+
+    for (const listener of this.autoRefreshPauseChangeListeners) {
+      listener();
+    }
+
+    if (this._isAutoRefreshPaused) {
+      this.pluginNoticeComponent.showNotice('Auto refresh paused.');
+      return;
+    }
+
+    this.pluginNoticeComponent.showNotice('Auto refresh resumed.');
+
+    const modifiedFilePaths = new Set(this.filePathsModifiedWhilePaused);
+    this.filePathsModifiedWhilePaused.clear();
+    await this.refreshViews((view) => {
+      if (!this.canAutoRefreshView(view)) {
+        return false;
+      }
+
+      if (this.isMatchingAutoRefreshMode(view)) {
+        return true;
+      }
+
+      return this.pluginSettingsComponent.settings.shouldAutoRefreshOnFileChange && view instanceof FileView && view.file !== null
+        && modifiedFilePaths.has(view.file.path);
+    });
+  }
+
   protected override async onLayoutReady(): Promise<void> {
     this.handleLayoutChange();
     this.registerEvent(this.app.vault.on('modify', this.handleModify.bind(this)));
@@ -216,6 +293,11 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
       return;
     }
 
+    if (this._isAutoRefreshPaused) {
+      this.filePathsModifiedWhilePaused.add(file.path);
+      return;
+    }
+
     invokeAsyncSafely(() => this.refreshViews((view) => view instanceof FileView && view.file === file && this.canAutoRefreshView(view)));
   }
 
@@ -278,6 +360,10 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
 
     this.autoRefreshIntervalId = window.setInterval(
       () => {
+        if (this._isAutoRefreshPaused) {
+          return;
+        }
+
         invokeAsyncSafely(() => this.refreshViews((view) => this.isMatchingAutoRefreshMode(view) && this.canAutoRefreshView(view)));
       },
       this.pluginSettingsComponent.settings.autoRefreshIntervalInSeconds * MILLISECONDS_IN_SECOND

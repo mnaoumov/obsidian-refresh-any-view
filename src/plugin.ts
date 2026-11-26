@@ -5,10 +5,12 @@ import { PluginDataHandler } from '@mnaoumov/obsidian-lib/data-handler';
 import { PluginBase } from '@mnaoumov/obsidian-lib/plugin/plugin';
 import { PluginEventSourceImpl } from '@mnaoumov/obsidian-lib/plugin/plugin-event-source';
 
+import { AutoRefreshStatusBarComponent } from './auto-refresh-status-bar-component.ts';
 import { CopyActiveViewTypeCommandHandler } from './command-handlers/copy-active-view-type-command-handler.ts';
 import { RefreshActiveViewCommandHandler } from './command-handlers/refresh-active-view-command-handler.ts';
 import { RefreshAllOpenViewsCommandHandler } from './command-handlers/refresh-all-open-views-command-handler.ts';
 import { RefreshAllVisibleViewsCommandHandler } from './command-handlers/refresh-all-visible-views-command-handler.ts';
+import { ToggleAutoRefreshPauseCommandHandler } from './command-handlers/toggle-auto-refresh-pause-command-handler.ts';
 import { PluginSettingsComponent } from './plugin-settings-component.ts';
 import { PluginSettingsTab } from './plugin-settings-tab.ts';
 import { RefreshAnyViewComponent } from './refresh-any-view-component.ts';
@@ -42,8 +44,17 @@ export class Plugin extends PluginBase {
     const refreshAnyViewComponent = this.addChild(
       new RefreshAnyViewComponent({
         app: this.app,
+        pluginNoticeComponent: this.pluginNoticeComponent,
         pluginSettingsComponent,
         viewTypeDisplay
+      })
+    );
+
+    this.addChild(
+      new AutoRefreshStatusBarComponent({
+        pluginSettingsComponent,
+        refreshAnyViewComponent,
+        statusBarItemEl: this.addStatusBarItem()
       })
     );
 
@@ -55,6 +66,9 @@ export class Plugin extends PluginBase {
         refreshAnyViewComponent
       }),
       new RefreshAllOpenViewsCommandHandler({
+        refreshAnyViewComponent
+      }),
+      new ToggleAutoRefreshPauseCommandHandler({
         refreshAnyViewComponent
       }),
       new CopyActiveViewTypeCommandHandler({

@@ -22,10 +22,12 @@ import {
 
 import type { RefreshAnyViewComponent } from './refresh-any-view-component.ts';
 
+import { AutoRefreshStatusBarComponent } from './auto-refresh-status-bar-component.ts';
 import { CopyActiveViewTypeCommandHandler } from './command-handlers/copy-active-view-type-command-handler.ts';
 import { RefreshActiveViewCommandHandler } from './command-handlers/refresh-active-view-command-handler.ts';
 import { RefreshAllOpenViewsCommandHandler } from './command-handlers/refresh-all-open-views-command-handler.ts';
 import { RefreshAllVisibleViewsCommandHandler } from './command-handlers/refresh-all-visible-views-command-handler.ts';
+import { ToggleAutoRefreshPauseCommandHandler } from './command-handlers/toggle-auto-refresh-pause-command-handler.ts';
 import { Plugin } from './plugin.ts';
 import { RefreshAnyViewComponent as RefreshAnyViewComponentImport } from './refresh-any-view-component.ts';
 
@@ -62,9 +64,17 @@ vi.mock('./refresh-any-view-component.ts', async () => ({
   RefreshAnyViewComponent: await loadableComponentStub()
 }));
 
+vi.mock('./auto-refresh-status-bar-component.ts', async () => ({
+  AutoRefreshStatusBarComponent: await loadableComponentStub()
+}));
+
 vi.mock('./plugin-settings-tab.ts', () => ({
   PluginSettingsTab: vi.fn()
 }));
+
+interface AutoRefreshStatusBarComponentParams extends RefreshAnyViewComponentHolder {
+  readonly statusBarItemEl: HTMLElement;
+}
 
 interface RefreshAnyViewComponentHolder {
   readonly refreshAnyViewComponent: RefreshAnyViewComponent;
@@ -84,6 +94,10 @@ vi.mock('./command-handlers/refresh-all-open-views-command-handler.ts', () => ({
 
 vi.mock('./command-handlers/refresh-all-visible-views-command-handler.ts', () => ({
   RefreshAllVisibleViewsCommandHandler: vi.fn()
+}));
+
+vi.mock('./command-handlers/toggle-auto-refresh-pause-command-handler.ts', () => ({
+  ToggleAutoRefreshPauseCommandHandler: vi.fn()
 }));
 
 vi.mock('@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler', () => ({
@@ -120,14 +134,21 @@ describe('Plugin', () => {
     loadedPlugin = undefined;
   });
 
-  it('should wire the RefreshAnyViewComponent into all three command handlers', async () => {
+  it('should wire the RefreshAnyViewComponent into all four command handlers', async () => {
     await createLoadedPlugin();
 
     buildPluginCommandHandlers();
     const refreshAnyViewComponent = castTo<RefreshAnyViewComponent>(vi.mocked(RefreshAnyViewComponentImport).mock.results[0]?.value);
     expect(refreshAnyViewComponent).toBeDefined();
 
-    for (const HandlerClass of [RefreshActiveViewCommandHandler, RefreshAllVisibleViewsCommandHandler, RefreshAllOpenViewsCommandHandler]) {
+    for (
+      const HandlerClass of [
+        RefreshActiveViewCommandHandler,
+        RefreshAllVisibleViewsCommandHandler,
+        RefreshAllOpenViewsCommandHandler,
+        ToggleAutoRefreshPauseCommandHandler
+      ]
+    ) {
       // The factory runs once per menu surface, so a handler is
       // constructed more than once by design.
       expect(vi.mocked(HandlerClass)).toHaveBeenCalled();
@@ -136,14 +157,24 @@ describe('Plugin', () => {
     }
   });
 
-  it('should register all six command handlers with the command handler component', async () => {
+  it('should wire the RefreshAnyViewComponent and a status-bar item into the status-bar component', async () => {
     await createLoadedPlugin();
 
-    // The base separately auto-registers its own handler, so assert the plugin's own registration by its six handlers rather than the total call count.
+    const refreshAnyViewComponent = vi.mocked(RefreshAnyViewComponentImport).mock.results[0]?.value as unknown;
+    const params = castTo<AutoRefreshStatusBarComponentParams>(vi.mocked(AutoRefreshStatusBarComponent).mock.calls[0]?.[0]);
+    expect(params.refreshAnyViewComponent).toBe(refreshAnyViewComponent);
+    expect(params.statusBarItemEl).toBeInstanceOf(HTMLElement);
+  });
+
+  it('should register all seven command handlers with the command handler component', async () => {
+    await createLoadedPlugin();
+
+    // The base separately auto-registers its own handler, so assert the plugin's own registration by its seven handlers rather than the total call count.
     expect(buildPluginCommandHandlers()).toStrictEqual([
       expect.any(RefreshActiveViewCommandHandler),
       expect.any(RefreshAllVisibleViewsCommandHandler),
       expect.any(RefreshAllOpenViewsCommandHandler),
+      expect.any(ToggleAutoRefreshPauseCommandHandler),
       expect.any(CopyActiveViewTypeCommandHandler),
       expect.any(OpenBugReportCommandHandler),
       expect.any(OpenDemoVaultCommandHandler)

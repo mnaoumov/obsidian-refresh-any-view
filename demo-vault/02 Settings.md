@@ -38,6 +38,23 @@ Manual equivalent: turn **Should auto refresh on file change** off again and set
 - `shouldAutoRefreshMarkdownViewInSourceMode`
   - include Markdown views that are in source/editing mode in auto refresh (off by default so typing is not disturbed).
 
+## Pause and resume auto refresh
+
+Auto refresh can get in the way while you type or read. Instead of changing the settings and changing them back, pause it: run the `Refresh Any View: Pause or resume auto refresh` command, or click the **Auto refresh: on** item in the status bar (desktop only). The status bar then says **Auto refresh: paused**, and neither the timer nor a file change refreshes anything.
+
+Run the same command, or click the status bar again, to resume. Your settings were never touched, so auto refresh works exactly as configured again, and it refreshes once straight away to catch up on whatever changed while it was paused. The pause lasts until you resume it or restart Obsidian.
+
+The command and the status-bar item appear only while `autoRefreshMode` is not `Off` or `shouldAutoRefreshOnFileChange` is on, or while auto refresh is paused.
+
+```code-button
+---
+caption: Pause or resume auto refresh
+---
+require('/demoSetup.ts').toggleAutoRefreshPause(app);
+```
+
+Manual equivalent: `Refresh Any View: Pause or resume auto refresh` in the Command Palette. Turn on one of the auto refresh settings above first, or there is nothing to pause.
+
 ## Which views to auto refresh
 
 - `includeViewTypesForAutoRefresh`
