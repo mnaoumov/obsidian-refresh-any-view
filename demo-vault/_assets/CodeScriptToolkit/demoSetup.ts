@@ -87,3 +87,13 @@ export async function openInReadingMode(app: App, notePath: string): Promise<voi
 export function refreshActiveView(app: App): void {
   app.commands.executeCommandById(`${PLUGIN_ID}:refresh-active-view`);
 }
+
+/**
+ * Runs the plugin's `Pause or resume auto refresh` command.
+ *
+ * Manual equivalent: `Refresh Any View: Pause or resume auto refresh` in the Command Palette, or a click on the
+ * `Auto refresh` item in the status bar.
+ */
+export function toggleAutoRefreshPause(app: App): void {
+  app.commands.executeCommandById(`${PLUGIN_ID}:toggle-auto-refresh-pause`);
+}

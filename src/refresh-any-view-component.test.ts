@@ -1,3 +1,4 @@
+import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
 import type {
   App as AppOriginal,
   TAbstractFile,
@@ -56,6 +57,7 @@ vi.mock('@mnaoumov/obsidian-lib/file-system', async (importOriginal) => ({
 // `saveSettings` callback is sufficient.
 const mockSettings = new PluginSettings();
 let capturedSaveSettingsCallback: (() => Promise<void>) | undefined;
+const showNotice = vi.fn();
 const onSaveSettings = vi.fn((_name: string, callback: () => Promise<void>) => {
   capturedSaveSettingsCallback = callback;
   return { asyncEventSource: { offref: vi.fn() } };
@@ -699,6 +701,173 @@ describe('RefreshAnyViewComponent', () => {
     });
   });
 
+  describe('auto refresh pause', () => {
+    it('should start unpaused', () => {
+      const component = createLoadedComponent();
+      expect(component.isAutoRefreshPaused).toBe(false);
+    });
+
+    it('should report whether any auto refresh is configured', () => {
+      const component = createLoadedComponent();
+      expect(component.isAutoRefreshConfigured()).toBe(false);
+
+      mockSettings.shouldAutoRefreshOnFileChange = true;
+      expect(component.isAutoRefreshConfigured()).toBe(true);
+
+      mockSettings.shouldAutoRefreshOnFileChange = false;
+      mockSettings.autoRefreshMode = AutoRefreshMode.ActiveView;
+      expect(component.isAutoRefreshConfigured()).toBe(true);
+    });
+
+    it('should pause, notify listeners and show a notice', async () => {
+      const component = createLoadedComponent();
+      const listener = vi.fn();
+      component.onAutoRefreshPauseChange(listener);
+
+      await component.toggleAutoRefreshPause();
+
+      expect(component.isAutoRefreshPaused).toBe(true);
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(showNotice).toHaveBeenCalledWith('Auto refresh paused.');
+      expect(iterateAllLeaves).not.toHaveBeenCalled();
+    });
+
+    it('should stop notifying a removed listener', async () => {
+      const component = createLoadedComponent();
+      const listener = vi.fn();
+      const removeListener = component.onAutoRefreshPauseChange(listener);
+      removeListener();
+
+      await component.toggleAutoRefreshPause();
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('should skip the timer refresh while paused', async () => {
+      const component = createLoadedComponent();
+      mockSettings.autoRefreshMode = AutoRefreshMode.AllOpenViews;
+      mockSettings.autoRefreshIntervalInSeconds = 1;
+      const rebuildView = vi.fn(asyncNoop);
+      const leaf = createLeafStub({ rebuildView });
+      leaf.view = createGenericView({ viewType: 'test' }, leaf);
+      iterateAllLeaves.mockImplementation((callback: (leaf: WorkspaceLeafOriginal) => void) => {
+        callback(leaf);
+      });
+      await component.toggleAutoRefreshPause();
+
+      vi.useFakeTimers();
+      testable(component).registerAutoRefreshTimer();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(rebuildView).not.toHaveBeenCalled();
+    });
+
+    it('should skip the file-change refresh while paused', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnFileChange = true;
+      isFileMock.mockReturnValue(true);
+      await component.toggleAutoRefreshPause();
+
+      testable(component).handleModify(castTo<TAbstractFile>({ path: 'test.md' }));
+      expect(iterateAllLeaves).not.toHaveBeenCalled();
+    });
+
+    it('should resume, show a notice and refresh the views the timer covers', async () => {
+      const component = createLoadedComponent();
+      mockSettings.autoRefreshMode = AutoRefreshMode.AllOpenViews;
+      const rebuildView = vi.fn(asyncNoop);
+      const leaf = createLeafStub({ rebuildView });
+      leaf.view = createGenericView({ viewType: 'test' }, leaf);
+      iterateAllLeaves.mockImplementation((callback: (leaf: WorkspaceLeafOriginal) => void) => {
+        callback(leaf);
+      });
+
+      await component.toggleAutoRefreshPause();
+      await component.toggleAutoRefreshPause();
+
+      expect(component.isAutoRefreshPaused).toBe(false);
+      expect(showNotice).toHaveBeenLastCalledWith('Auto refresh resumed.');
+      expect(rebuildView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should refresh on resume only the views of files changed while paused', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnFileChange = true;
+      isFileMock.mockReturnValue(true);
+      const changedFile = castTo<TAbstractFile>({ path: 'changed.md' });
+      const changedRebuildView = vi.fn(asyncNoop);
+      const changedLeaf = createLeafStub({ rebuildView: changedRebuildView });
+      changedLeaf.view = createFileView({ file: changedFile, viewType: 'test' }, changedLeaf);
+      const untouchedRebuildView = vi.fn(asyncNoop);
+      const untouchedLeaf = createLeafStub({ rebuildView: untouchedRebuildView });
+      untouchedLeaf.view = createFileView({ file: castTo<TAbstractFile>({ path: 'untouched.md' }), viewType: 'test' }, untouchedLeaf);
+      const emptyRebuildView = vi.fn(asyncNoop);
+      const emptyLeaf = createLeafStub({ rebuildView: emptyRebuildView });
+      emptyLeaf.view = createFileView({ file: null, viewType: 'test' }, emptyLeaf);
+      const genericRebuildView = vi.fn(asyncNoop);
+      const genericLeaf = createLeafStub({ rebuildView: genericRebuildView });
+      genericLeaf.view = createGenericView({ viewType: 'test' }, genericLeaf);
+
+      await component.toggleAutoRefreshPause();
+      testable(component).handleModify(changedFile);
+      iterateAllLeaves.mockImplementation((callback: (leaf: WorkspaceLeafOriginal) => void) => {
+        callback(changedLeaf);
+        callback(untouchedLeaf);
+        callback(emptyLeaf);
+        callback(genericLeaf);
+      });
+      await component.toggleAutoRefreshPause();
+
+      expect(changedRebuildView).toHaveBeenCalledTimes(1);
+      expect(untouchedRebuildView).not.toHaveBeenCalled();
+      expect(emptyRebuildView).not.toHaveBeenCalled();
+      expect(genericRebuildView).not.toHaveBeenCalled();
+
+      // The changed files are forgotten once caught up, so the next resume refreshes nothing.
+      await component.toggleAutoRefreshPause();
+      await component.toggleAutoRefreshPause();
+      expect(changedRebuildView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not refresh on resume a changed file whose view cannot auto refresh', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnFileChange = true;
+      mockSettings.excludeViewTypesForAutoRefresh = ['test'];
+      isFileMock.mockReturnValue(true);
+      const changedFile = castTo<TAbstractFile>({ path: 'changed.md' });
+      const rebuildView = vi.fn(asyncNoop);
+      const leaf = createLeafStub({ rebuildView });
+      leaf.view = createFileView({ file: changedFile, viewType: 'test' }, leaf);
+
+      await component.toggleAutoRefreshPause();
+      testable(component).handleModify(changedFile);
+      iterateAllLeaves.mockImplementation((callback: (leaf: WorkspaceLeafOriginal) => void) => {
+        callback(leaf);
+      });
+      await component.toggleAutoRefreshPause();
+
+      expect(rebuildView).not.toHaveBeenCalled();
+    });
+
+    it('should not refresh on resume changed files once file-change refresh is turned off', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnFileChange = true;
+      isFileMock.mockReturnValue(true);
+      const changedFile = castTo<TAbstractFile>({ path: 'changed.md' });
+      const rebuildView = vi.fn(asyncNoop);
+      const leaf = createLeafStub({ rebuildView });
+      leaf.view = createFileView({ file: changedFile, viewType: 'test' }, leaf);
+
+      await component.toggleAutoRefreshPause();
+      testable(component).handleModify(changedFile);
+      mockSettings.shouldAutoRefreshOnFileChange = false;
+      iterateAllLeaves.mockImplementation((callback: (leaf: WorkspaceLeafOriginal) => void) => {
+        callback(leaf);
+      });
+      await component.toggleAutoRefreshPause();
+
+      expect(rebuildView).not.toHaveBeenCalled();
+    });
+  });
+
   describe('executeKeepingFocus', () => {
     it('should run the callback and restore focus to the active element', async () => {
       const component = createLoadedComponent();
@@ -898,6 +1067,7 @@ function createLeafStub(spec: LeafStubSpec): WorkspaceLeafOriginal {
 function createLoadedComponent(): RefreshAnyViewComponent {
   const component = new RefreshAnyViewComponent({
     app,
+    pluginNoticeComponent: strictProxy<PluginNoticeComponent>({ showNotice }),
     pluginSettingsComponent,
     viewTypeDisplay: strictProxy<ViewTypeDisplay>({})
   });
