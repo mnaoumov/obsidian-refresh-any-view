@@ -399,6 +399,14 @@ This release has 2 other changes.
 - Update BRAT links
 - Switch to number component
 
+## 2.0.10-beta.1
+
+This release has 1 other change. 1 maintenance commit (tests, build, CI, refactoring, dependencies) is not listed.
+
+### Other changes
+
+- Switch to number component
+
 ## 2.0.9
 
 This release has 1 other change.
