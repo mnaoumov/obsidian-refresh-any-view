@@ -29,6 +29,7 @@ import {
 } from 'vitest';
 
 import type { PluginSettingsComponent } from './plugin-settings-component.ts';
+import type { ViewTypeDisplay } from './view-type-display.ts';
 
 import {
   AutoRefreshMode,
@@ -856,7 +857,11 @@ function createLeafStub(spec: LeafStubSpec): WorkspaceLeafOriginal {
 }
 
 function createLoadedComponent(): RefreshAnyViewComponent {
-  const component = new RefreshAnyViewComponent({ app, pluginSettingsComponent });
+  const component = new RefreshAnyViewComponent({
+    app,
+    pluginSettingsComponent,
+    viewTypeDisplay: strictProxy<ViewTypeDisplay>({})
+  });
   component.load();
   loadedComponent = component;
   return component;

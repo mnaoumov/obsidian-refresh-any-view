@@ -17,3 +17,4 @@ The same thing is on the Command Palette as **`Refresh Any View`: Refresh active
 
 - [01 Refresh a view](<./01 Refresh a view.md>)
 - [02 Settings](<./02 Settings.md>)
+- [03 View type](<./03 View type.md>)

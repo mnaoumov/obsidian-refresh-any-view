@@ -9,9 +9,13 @@ import {
 } from 'obsidian';
 
 import type { RefreshAnyViewComponent } from '../refresh-any-view-component.ts';
+import type { ViewTypeDisplay } from '../view-type-display.ts';
 
 export class WorkspaceLeafOnOpenTabHeaderMenuPatchComponent extends MonkeyAroundComponent {
-  public constructor(private readonly refreshAnyViewComponent: RefreshAnyViewComponent) {
+  public constructor(
+    private readonly refreshAnyViewComponent: RefreshAnyViewComponent,
+    private readonly viewTypeDisplay: ViewTypeDisplay
+  ) {
     super();
   }
 
@@ -35,19 +39,14 @@ export class WorkspaceLeafOnOpenTabHeaderMenuPatchComponent extends MonkeyAround
         });
 
         menu.addItem((item) => {
-          const viewType = leaf.view.getViewType();
-          item.setTitle(`Copy view type '${viewType}' to clipboard`);
+          item.setTitle('Show view type');
           item.setIcon('info');
           item.setSection('pane');
           item.onClick(() => {
-            invokeAsyncSafely(() => this.copyViewTypeToClipboard(viewType));
+            invokeAsyncSafely(() => this.viewTypeDisplay.showViewType(leaf.view.getViewType()));
           });
         });
       }
     });
-  }
-
-  private async copyViewTypeToClipboard(viewType: string): Promise<void> {
-    await activeWindow.navigator.clipboard.writeText(viewType);
   }
 }

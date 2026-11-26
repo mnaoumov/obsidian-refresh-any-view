@@ -25,11 +25,13 @@ import {
 } from 'vitest';
 
 import type { RefreshAnyViewComponent } from '../refresh-any-view-component.ts';
+import type { ViewTypeDisplay } from '../view-type-display.ts';
 
 import { WorkspaceLeafOnOpenTabHeaderMenuPatchComponent } from './workspace-leaf-on-open-tab-header-menu-patch-component.ts';
 
 interface MenuItemTestable {
   readonly onClick__?: ($event: unknown) => void;
+  readonly title__?: DocumentFragment | string;
 }
 
 interface MenuTestable {
@@ -40,6 +42,7 @@ interface MenuTestable {
 
 interface RefreshAnyViewComponentStubSpec {
   readonly refreshView?: (view: ViewOriginal) => Promise<void>;
+  readonly showViewType?: (viewType: string) => Promise<void>;
 }
 
 /**
@@ -99,21 +102,18 @@ describe('WorkspaceLeafOnOpenTabHeaderMenuPatchComponent', () => {
     expect(refreshView).toHaveBeenCalledWith(castTo<WorkspaceLeafOriginal>(leaf).view);
   });
 
-  it('should copy the view type to the clipboard when the second menu item is clicked', async () => {
-    loadPatchComponent({});
+  it('should show the view type when the second menu item is clicked', async () => {
+    const showViewType = vi.fn((_viewType: string): Promise<void> => noopAsync());
+    loadPatchComponent({ showViewType });
     const forEventSpy = vi.spyOn(Menu, 'forEvent');
-    const writeText = vi.fn((_text: string): Promise<void> => noopAsync());
-    Object.defineProperty(activeWindow.navigator, 'clipboard', {
-      configurable: true,
-      value: castTo<Clipboard>({ writeText })
-    });
 
     openTabHeaderMenu({ getViewType: () => 'some-view-type' });
 
     const menu = castTo<MenuTestable>(forEventSpy.mock.results[0]?.value);
+    expect(menu.menuItems__[1]?.title__).toBe('Show view type');
     menu.menuItems__[1]?.onClick__?.(new MouseEvent('click'));
     await waitForAllAsyncOperations();
-    expect(writeText).toHaveBeenCalledWith('some-view-type');
+    expect(showViewType).toHaveBeenCalledWith('some-view-type');
   });
 });
 
@@ -121,7 +121,10 @@ function loadPatchComponent(spec: RefreshAnyViewComponentStubSpec): WorkspaceLea
   const refreshAnyViewComponent = strictProxy<RefreshAnyViewComponent>({
     refreshView: spec.refreshView ?? ((): Promise<void> => noopAsync())
   });
-  const component = new WorkspaceLeafOnOpenTabHeaderMenuPatchComponent(refreshAnyViewComponent);
+  const viewTypeDisplay = strictProxy<ViewTypeDisplay>({
+    showViewType: spec.showViewType ?? ((): Promise<void> => noopAsync())
+  });
+  const component = new WorkspaceLeafOnOpenTabHeaderMenuPatchComponent(refreshAnyViewComponent, viewTypeDisplay);
   component.load();
   loadedComponent = component;
   return component;
