@@ -31,7 +31,7 @@ This plugin re-renders any view **in place**, keeping your scroll position: from
 
 A copy of the vault ships with every release. You can access it via any of the following:
 
-1. Running the **`Refresh Any View`: Open demo vault** command, on desktop. The command is not available on mobile, so use the next option there.
+1. Running the `Refresh Any View: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
 2. Downloading `refresh-preview-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-refresh-any-view/releases). It unzips into a single `refresh-preview-demo-vault-<version>` folder.
 3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
 
@@ -49,7 +49,6 @@ A copy of the vault ships with every release. You can access it via any of the f
 | Plugin | Features | How `Refresh Any View` differs |
 | --- | --- | --- |
 | [`Dataview Toggle`](https://community.obsidian.md/plugins/dataview-toggle) | Pauses/resumes `Dataview` refresh globally or per note; refreshes its blocks | Broader refresh scope: whole views, regardless of content provider |
-| [`NaviNote`](https://github.com/FootPrintStudio/obsidian-navinote) | Unlisted; note navigation bar; Reading-view refresh button | Broader refresh scope: any view; visible/all views; file-change and timer refresh |
 | [`Reload Current File`](https://community.obsidian.md/plugins/reload-current-file) | Polls the active note's file on disk and reloads its content when another program changed it, for network drives and sync folders that Obsidian misses | Re-renders views from what Obsidian already knows; does not poll the disk for missed outside changes |
 
 Last searched for similar plugins on 2026-11-26.
@@ -104,7 +103,7 @@ Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set u
 
 Open issues through the [issue forms](https://github.com/mnaoumov/obsidian-refresh-any-view/issues/new/choose), not as blank issues.
 
-To report a bug from inside Obsidian, run the **`Refresh Any View`: Report a bug** command. It opens the bug form with the plugin version, the Obsidian version and your operating system already filled in.
+To report a bug from inside Obsidian, run the `Refresh Any View: Report a bug` command. It opens the bug form with the plugin version, the Obsidian version and your operating system already filled in.
 
 Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/obsidian-refresh-any-view/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the plugin version, the Obsidian version and your operating system.
 
