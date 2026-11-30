@@ -49,7 +49,6 @@ A copy of the vault ships with every release. You can access it via any of the f
 | Plugin | Features | How `Refresh Any View` differs |
 | --- | --- | --- |
 | [`Dataview Toggle`](https://community.obsidian.md/plugins/dataview-toggle) | Pauses/resumes `Dataview` refresh globally or per note; refreshes its blocks | Broader refresh scope: whole views, regardless of content provider |
-| [`NaviNote`](https://github.com/FootPrintStudio/obsidian-navinote) | Unlisted; note navigation bar; Reading-view refresh button | Broader refresh scope: any view; visible/all views; file-change and timer refresh |
 | [`Reload Current File`](https://community.obsidian.md/plugins/reload-current-file) | Polls the active note's file on disk and reloads its content when another program changed it, for network drives and sync folders that Obsidian misses | Re-renders views from what Obsidian already knows; does not poll the disk for missed outside changes |
 
 Last searched for similar plugins on 2026-11-26.
