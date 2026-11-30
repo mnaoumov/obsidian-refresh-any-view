@@ -11,7 +11,7 @@ Welcome to the [Refresh Any View](https://github.com/mnaoumov/obsidian-refresh-a
 
 Every button says what it does by hand, and the ones that change a setting have a counterpart putting it back.
 
-The same thing is on the Command Palette as **`Refresh Any View`: Refresh active view**, along with commands for every visible view and every open view. Nothing to configure first.
+The same thing is on the Command Palette as `Refresh Any View: Refresh active view`, along with commands for every visible view and every open view. Nothing to configure first.
 
 ## Features
 
