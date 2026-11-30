@@ -69,7 +69,7 @@ To install the latest beta release of this plugin (regardless if it is available
 
 By default, debug messages for this plugin (id: `refresh-preview`) are hidden.
 
-If you need to enable them refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
+If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
 
 ## Rebranding
 
