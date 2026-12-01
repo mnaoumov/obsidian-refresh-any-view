@@ -42,13 +42,13 @@ import { RefreshAnyViewComponent } from './refresh-any-view-component.ts';
 // is an allowed test double — the component's branches that depend on them are what we exercise.
 const mockGetCacheSafe = vi.fn((): Promise<undefined> => Promise.resolve(undefined));
 vi.mock('@mnaoumov/obsidian-lib/metadata-cache', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/obsidian-lib/metadata-cache')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/obsidian-lib/metadata-cache')>()),
   getCacheSafe: (...$arguments: unknown[]): Promise<undefined> => mockGetCacheSafe(...castTo<[]>($arguments))
 }));
 
 const isFileMock = vi.fn((_file: unknown): boolean => true);
 vi.mock('@mnaoumov/obsidian-lib/file-system', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/obsidian-lib/file-system')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/obsidian-lib/file-system')>()),
   isFile: (file: unknown): boolean => isFileMock(file)
 }));
 
