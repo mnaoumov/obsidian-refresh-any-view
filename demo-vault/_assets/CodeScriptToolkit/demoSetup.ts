@@ -67,7 +67,7 @@ export async function installDataview(app: App): Promise<void> {
  * Opens a note in the active tab in **Reading** mode, where rendered content is what a refresh redraws.
  *
  * Manual equivalent: open the note, then switch it to Reading mode with the book icon in the view's
- * top-right toolbar, or **Toggle reading view** (`Ctrl`/`Cmd` + `E`).
+ * top-right toolbar, or `Toggle reading view` (`Ctrl/Cmd + E`).
  */
 export async function openInReadingMode(app: App, notePath: string): Promise<void> {
   const file = app.vault.getFileByPath(notePath);

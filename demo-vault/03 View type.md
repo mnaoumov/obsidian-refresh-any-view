@@ -17,4 +17,4 @@ caption: Copy the view type of this note
 require('/demoSetup.ts').copyActiveViewType(app);
 ```
 
-Manual equivalent: run `Refresh Any View: Copy active view type` from the Command Palette (`Ctrl`/`Cmd` + `P`). This note is a `markdown` view, so that is what lands on the clipboard.
+Manual equivalent: run `Refresh Any View: Copy active view type` from the Command Palette (`Ctrl/Cmd + P`). This note is a `markdown` view, so that is what lands on the clipboard.
