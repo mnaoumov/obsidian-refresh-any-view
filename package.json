@@ -15,6 +15,7 @@
     "build:clean": "jiti scripts/build-clean.ts",
     "build:compile": "jiti scripts/build-compile.ts",
     "capture:screenshots": "jiti scripts/capture-screenshots.ts",
+    "check:dependencies": "jiti scripts/check-dependencies.ts",
     "commit": "jiti scripts/commit.ts",
     "dev": "jiti scripts/dev.ts",
     "find-overexposed": "jiti scripts/find-overexposed.ts",
@@ -77,5 +78,12 @@
   "dependencies": {
     "@mnaoumov/obsidian-lib": "^13.1.0",
     "@mnaoumov/typescript-lib": "^4.1.0"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "dprint": false,
+    "edgedriver": false,
+    "esbuild": false,
+    "geckodriver": false
   }
 }
