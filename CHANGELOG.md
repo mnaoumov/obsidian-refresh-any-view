@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## 3.8.0
+
+This release has 3 new features and 7 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- pause and resume auto refresh from a command and the status bar
+- let a note override auto refresh with a frontmatter property
+- show a view's type in a modal and add a Copy active view type command
+
+### Documentation
+
+- write hotkeys and command names as one code span
+- **readme:** add the missing comma to the Debugging section
+- write command names as one code span
+- say the Open demo vault command is desktop-only
+- refresh the README See also section
+- show Obsidian downloads and minimum Obsidian version badges in the README
+- **changelog:** add the missing 2.0.10-beta.1 entry
+
 ## 3.7.1
 
 This release has 1 fix and 3 documentation changes. 2 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
