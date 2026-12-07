@@ -6,6 +6,10 @@ Open issues through the [issue forms](https://github.com/mnaoumov/obsidian-refre
 
 Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/obsidian-refresh-any-view/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the plugin version, the Obsidian version and your operating system.
 
+## The documentation site is the demo vault
+
+`https://mnaoumov.dev/obsidian-refresh-any-view/` is built from `demo-vault/` by `npm run docs:build` (`buildPluginDocsSite` from `@mnaoumov/obsidian-dev-toolkit/docs-site/plugin-docs-site`, configured in `scripts/docs-site-config.ts`), and deployed by `.github/workflows/build-pages.yml` on each release or a dispatch on `main`. A numbered vault-root note becomes `guides/<slug>/` with its number dropped (`01 Refresh a view.md` is `guides/refresh-a-view/`), `00 Start.md` is the home page, and other notes are pages under `vault/`. Renaming a numbered note therefore moves its URL, which the README links to. The generated pages under `docs/src/content/docs/` are gitignored. A file under `_assets/` is never published, so a note embeds its media from `demo-vault/attachments/`.
+
 ## Testing notes
 
 ### The mobile screenshot capture suite
