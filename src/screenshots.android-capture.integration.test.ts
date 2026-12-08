@@ -112,7 +112,7 @@ beforeAll(async () => {
   await vault.syncToDevice();
 
   await evalInObsidian({
-    async callback({ app, fontSizeInPixels, lib: { waitUntil }, subjectNotePath }) {
+    async callback({ app, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       // A closure runs inside ONE Appium execute/sync call, which WebDriver caps
       // around 30s, so every wait in here stays comfortably under it.
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 15_000;
@@ -128,10 +128,9 @@ beforeAll(async () => {
 
       // Otherwise the frame carries the note's title twice: once as the inline
       // title Obsidian renders above it, once as its own `# Dashboard`.
-      app.vault.setConfig('showInlineTitle', false);
+      // The capture vault is thrown away after the run, so the override is never restored.
+      await useVaultConfig({ values: { baseFontSize: fontSizeInPixels, showInlineTitle: false } });
       app.updateInlineTitleDisplay();
-
-      app.vault.setConfig('baseFontSize', fontSizeInPixels);
       app.updateFontSize();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);
