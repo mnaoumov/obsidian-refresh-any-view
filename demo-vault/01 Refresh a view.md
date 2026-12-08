@@ -15,7 +15,7 @@ The plugin gives you a toolbar button and three commands:
 - `Refresh Any View: Refresh all open views`
   - refreshes every open view, including background tabs.
 
-![The refresh button re-rendering a view in place](<./_assets/images/demo.gif>)
+![The refresh button re-rendering a view in place](<./attachments/demo.gif>)
 
 ## Try it
 
