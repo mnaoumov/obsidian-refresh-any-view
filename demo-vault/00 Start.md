@@ -18,3 +18,7 @@ The same thing is on the Command Palette as `Refresh Any View: Refresh active vi
 - [01 Refresh a view](<./01 Refresh a view.md>)
 - [02 Settings](<./02 Settings.md>)
 - [03 View type](<./03 View type.md>)
+
+## Former name
+
+This plugin was called `Refresh Preview` until it learned to refresh any view, not just the preview. Its id is still `refresh-preview`, so you see that name in the plugin folder, the plugin URL and the debug messages.
