@@ -2,45 +2,73 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-refresh-any-view)](https://github.com/mnaoumov/obsidian-refresh-any-view/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27refresh-preview%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/refresh-preview) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-refresh-any-view?label=Obsidian)](https://github.com/mnaoumov/obsidian-refresh-any-view/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-refresh-any-view)
 
-[Obsidian](https://obsidian.md/) renders a view once, when it opens. So a note showing a `Dataview` query, an embedded note, output from another plugin, or simply the current time keeps showing its *original* render — the content is stale and the only way to update it is to close the tab and open it again, losing your place.
+Re-renders any [Obsidian](https://obsidian.md/) view in place, keeping your scroll position, so content that went stale updates without closing the tab.
 
-This plugin re-renders any view **in place**, keeping your scroll position: from a toolbar button, from a command, or automatically on file change or on a timer.
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/images/films/refresh-view.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-refresh-any-view/HEAD/images/films/refresh-view.png"><img src="images/films/refresh-view.gif" alt="A dashboard block reads a count from another note; the count changes and the dashboard keeps its old render, until one click on Refresh view re-renders it in place" width="600"></picture></a>
+
+<!-- markdownlint-enable MD033 -->
+
+- A refresh button on every view, and commands for the active view, every visible view or every open view.
+- Your scroll position survives the refresh.
+- Automatic refresh on file change or on a timer, with a per-note opt-out or opt-in property.
+- One command or a status-bar click pauses auto refresh while you type or read.
+- Shows and copies a view's type, for the include and exclude lists.
+
+## Quick start
+
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/refresh-preview) and enable it.
+2. Open a note whose content comes from elsewhere, such as a `Dataview` query or an embedded note, and click the refresh button at the top right of its view when it looks stale.
+3. To refresh without asking, open the plugin's settings and set `Auto refresh mode`, or turn on `Should auto refresh on file change`.
+
+The documentation is an interactive demo vault, with buttons that change the settings live. You can open it by:
+
+1. [Browsing it online](https://mnaoumov.dev/obsidian-refresh-any-view/), with nothing installed.
+2. Running the `Refresh Any View: Open demo vault` command, on desktop.
+3. Downloading `refresh-preview-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-refresh-any-view/releases).
+
+## Feature tour
+
+### Refresh in place
+
+Obsidian renders a view once, when it opens. So a note showing a `Dataview` query, an embedded note, output from another plugin or simply the current time keeps its original render, and the only way to update it is to close the tab and open it again, losing your place. The plugin adds a refresh button to every view and three commands: `Refresh Any View: Refresh active view`, `Refresh Any View: Refresh all visible views` and `Refresh Any View: Refresh all open views`.
 
 <!-- markdownlint-disable MD033 -->
 
 <a href="https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="Refresh this view, the visible ones, or every open tab" width="600"></a>
 
-<details>
-<summary>More screenshots</summary>
-
-<div>
-<a href="https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="And a refresh button in every view, top right" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/images/screenshots/screenshot-mobile-1.png"><img src="images/screenshots/screenshot-mobile-1.png" alt="Refresh this view, the visible ones, or every open tab" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/images/screenshots/screenshot-mobile-2.png"><img src="images/screenshots/screenshot-mobile-2.png" alt="And a refresh button in every view, top right" width="270"></a>
-</div>
-
-</details>
-
 <!-- markdownlint-enable MD033 -->
 
-## Demo vault
+More: [Refresh a view](https://mnaoumov.dev/obsidian-refresh-any-view/guides/refresh-a-view/)
 
-**The documentation is a demo vault.** Every feature has a note that explains what it does and why you would want it, and walks you through it.
+### Refresh automatically
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+Content that should not wait for you can refresh on its own: on a timer, for the active, visible or open views, or whenever a file changes. A note opts out with `auto-refresh: false` in its properties, or opts in with `auto-refresh: true` when its view type is excluded.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+More: [Settings](https://mnaoumov.dev/obsidian-refresh-any-view/guides/settings/)
 
-1. Running the `Refresh Any View: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
-2. Downloading `refresh-preview-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-refresh-any-view/releases). It unzips into a single `refresh-preview-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+### Pause auto refresh
 
-## What it does
+Auto refresh can get in the way while you type or read. The `Refresh Any View: Pause or resume auto refresh` command, or a click on the status bar, pauses it without touching your settings. The same again resumes it as configured and refreshes once to catch up.
 
-- **Refresh in place** — a toolbar button on every view, plus commands for the active view, every visible view, or every open view. Your scroll position survives. [01 Refresh a view](<./demo-vault/01 Refresh a view.md>)
-- **Refresh automatically** — on file change, or on an interval, for content that should not wait for you to ask. A note can opt out with `auto-refresh: false` in its frontmatter, or opt in with `auto-refresh: true` when its view type is excluded. [02 Settings](<./demo-vault/02 Settings.md>)
-- **Pause auto refresh** — one command, or a click on the status bar, pauses it while you type or read; the same again resumes it as configured and catches up at once. [02 Settings](<./demo-vault/02 Settings.md#pause-and-resume-auto-refresh>)
-- **Show and copy a view's type** — **Show view type** in a tab's menu opens a dialog with the type and a copy button, and the `Refresh Any View: Copy active view type` command copies it straight away. [03 View type](<./demo-vault/03 View type.md>)
+More: [Pause and resume auto refresh](https://mnaoumov.dev/obsidian-refresh-any-view/guides/settings/#pause-and-resume-auto-refresh)
+
+### View type
+
+The include and exclude lists name views by their type. **Show view type** in a tab's menu opens a dialog with the type and a copy button, and the `Refresh Any View: Copy active view type` command copies it straight away.
+
+More: [View type](https://mnaoumov.dev/obsidian-refresh-any-view/guides/view-type/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-refresh-any-view/): the demo vault as a website, one guide per feature.
+- [Settings](https://mnaoumov.dev/obsidian-refresh-any-view/guides/settings/): every option, with the setting key it is stored under.
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `refresh-preview`) are hidden by default.
+- [Former name](https://mnaoumov.dev/obsidian-refresh-any-view/#former-name): the plugin was `Refresh Preview`, and its id is still `refresh-preview`.
+- [Changelog](https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-refresh-any-view/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-refresh-any-view).
 
 ## See also
 
@@ -52,44 +80,6 @@ A copy of the vault ships with every release. You can access it via any of the f
 | [`Reload Current File`](https://community.obsidian.md/plugins/reload-current-file) | Polls the active note's file on disk and reloads its content when another program changed it, for network drives and sync folders that Obsidian misses | Re-renders views from what Obsidian already knows; does not poll the disk for missed outside changes |
 
 Last searched for similar plugins on 2026-11-26.
-
-## Installation
-
-The plugin is available in [the official Community Plugins repository](https://community.obsidian.md/plugins/refresh-preview).
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-refresh-any-view).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `refresh-preview`) are hidden.
-
-If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
-## Rebranding
-
-This plugin was formerly known as `Refresh Preview`.
-
-The plugin was extended to refresh any view, not just the preview, so it got a new name.
-
-However, for backward compatibility, the previous id `refresh-preview` is still used internally and you might find it
-
-- in the plugin folder name;
-- in the plugin URL;
-- in the [Debugging](#debugging) section.
-
-## Changelog
-
-All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
 
 ## Support
 
