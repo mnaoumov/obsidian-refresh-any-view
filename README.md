@@ -2,7 +2,7 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-refresh-any-view)](https://github.com/mnaoumov/obsidian-refresh-any-view/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27refresh-preview%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/refresh-preview) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-refresh-any-view?label=Obsidian)](https://github.com/mnaoumov/obsidian-refresh-any-view/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-refresh-any-view)
 
-Re-renders any [Obsidian](https://obsidian.md/) view in place, keeping your scroll position, so content that went stale updates without closing the tab.
+Re-renders any view in place, keeping your scroll position, so content that went stale updates without closing the tab.
 
 <!-- markdownlint-disable MD033 -->
 

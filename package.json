@@ -1,7 +1,6 @@
 {
   "name": "refresh-preview",
   "version": "3.8.0",
-  "description": "Allows to refresh any view without reopening it.",
   "keywords": [],
   "homepage": "https://mnaoumov.dev/obsidian-refresh-any-view/",
   "bugs": "https://github.com/mnaoumov/obsidian-refresh-any-view/issues",
