@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 3.9.0
+
+This release has 1 new feature and 3 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** link the update notice straight to the repository changelog
+
+### Documentation
+
+- rewrite the plugin description
+- **readme:** move to the four-audience shape with the refresh-view film as hero
+- build the documentation site from the demo vault
+
 ## 3.8.0
 
 This release has 3 new features and 7 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
