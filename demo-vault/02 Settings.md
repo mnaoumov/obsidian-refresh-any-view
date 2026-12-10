@@ -62,7 +62,7 @@ Manual equivalent: `Refresh Any View: Pause or resume auto refresh` in the Comma
 - `excludeViewTypesForAutoRefresh`
   - view types to never auto-refresh.
 - `autoRefreshFrontmatterPropertyName`
-  - the frontmatter property a single note uses to override the lists above (default `auto-refresh`). `auto-refresh: false` keeps that note out of timer and file-change refresh; `auto-refresh: true` auto-refreshes it even when its view type is excluded. Leave the setting empty to ignore the property.
+  - the note property (the YAML frontmatter at the top of the note) a single note uses to override the lists above (default `auto-refresh`). `auto-refresh: false` keeps that note out of timer and file-change refresh; `auto-refresh: true` auto-refreshes it even when its view type is excluded. Leave the setting empty to ignore the property.
 
 ## Deferred views
 
