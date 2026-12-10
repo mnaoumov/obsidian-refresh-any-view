@@ -157,7 +157,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
-          f.appendText('Frontmatter property that lets a single note override auto refresh.');
+          f.appendText('Name of the note property (the YAML frontmatter at the top of the note) that lets a single note override auto refresh.');
           f.createEl('br');
           appendCodeBlock(f, 'false');
           f.appendText(' keeps the note out of auto refresh, ');
@@ -166,7 +166,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           f.createEl('br');
           f.appendText('Leave empty to ignore the property.');
         }),
-        name: 'Auto refresh frontmatter property',
+        name: 'Auto refresh property',
         render: (setting) => {
           setting.addText((text) => {
             this.bind({ propertyName: 'autoRefreshFrontmatterPropertyName', valueComponent: text });
