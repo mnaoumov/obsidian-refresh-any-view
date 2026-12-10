@@ -86,7 +86,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@mnaoumov/obsidian-lib": "^13.1.0",
+    "@mnaoumov/obsidian-lib": "^13.2.0",
     "@mnaoumov/typescript-lib": "^4.1.0"
   },
   "allowScripts": {
