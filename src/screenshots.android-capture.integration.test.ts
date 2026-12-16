@@ -36,7 +36,6 @@ import {
   captureDeviceScreenshot,
   captureObsidianScreenshot,
   evalInObsidian,
-  hideCaret,
   labelScreenshot,
   paintOutStatusBar,
   raiseSoftKeyboard,
@@ -340,8 +339,8 @@ async function shoot(index: number, caption: string): Promise<void> {
  * A device capture carries three things that change between runs, and each is removed where it arises:
  * - The status bar's clock and battery. `paintOutStatusBar` fills the band with the background under it,
  *   after checking the band holds nothing of the app.
- * - The blinking caret. `hideCaret` makes it transparent for the capture, since the device route has no
- *   page channel to do it by itself, and blurring would take the keyboard down with the focus.
+ * - The blinking caret. `captureDeviceScreenshot` makes it transparent for the capture by itself, and
+ *   freezes transitions and animations with it, without blurring the field and taking the keyboard down.
  * - Gboard's suggestion strip, which raced between its toolbar and word predictions that differ from one
  *   run to the next. `raiseSoftKeyboard` parks the caret at offset 0, so the strip is always the toolbar.
  *
@@ -360,12 +359,7 @@ async function shootWithSoftKeyboard(index: number, caption: string): Promise<vo
         vaultPath: vaultPath()
       });
 
-      const caret = await hideCaret({ vaultPath: vaultPath() });
-      try {
-        return await captureDeviceScreenshot({ deviceId });
-      } finally {
-        await caret.restore();
-      }
+      return await captureDeviceScreenshot({ deviceId });
     },
     deviceId
   });
