@@ -20,10 +20,6 @@
  * There is no mobile equivalent of the desktop viewport override, so the AVD is
  * built at exactly 900x1600. Its one-time provisioning is described beside
  * `SCREENSHOT_AVD_NAME` in `scripts/vitest-config.ts`.
- *
- * Note the plugin id is `refresh-preview`, not `refresh-any-view` — the repo and
- * the display name were renamed and the id was not. Using the repo name here
- * makes every `executeCommandById` silently return false.
  */
 
 import {
@@ -61,11 +57,6 @@ interface RefreshButtonProbe {
   readonly label: null | string;
 }
 
-/**
- * The plugin's manifest id, which does NOT match the repository name.
- */
-const PLUGIN_ID = 'refresh-preview';
-
 const WIDTH_IN_PIXELS = 900;
 const HEIGHT_IN_PIXELS = 1600;
 
@@ -74,6 +65,24 @@ const HEIGHT_IN_PIXELS = 1600;
  * palette's entries fit one line each on a 450dp screen.
  */
 const MOBILE_FONT_SIZE_IN_PIXELS = 13;
+
+/**
+ * What the palette shot types. The bare `Refresh` matched every command
+ * through the `Refresh Any View:` prefix, and the palette then ranks the
+ * shortest name first, which put `Report a bug` and `Open demo vault` on top
+ * of a frame captioned about refreshing. The verb after the prefix narrows it
+ * to the refresh commands.
+ */
+const PALETTE_QUERY = 'Refresh Any View: Refresh';
+
+/**
+ * The rows the palette shot must show, top to bottom; the first is highlighted.
+ */
+const REFRESH_COMMAND_ROWS = [
+  'Refresh Any View: Refresh active view',
+  'Refresh Any View: Refresh all open views',
+  'Refresh Any View: Refresh all visible views'
+];
 
 const SUBJECT_NOTE_PATH = 'Screenshots/Dashboard.md';
 
@@ -141,8 +150,12 @@ beforeAll(async () => {
 
 describe('mobile store screenshots', () => {
   it('1 - the commands it registers', async () => {
-    const commandNames = await openCommandPalette('Refresh');
-    expect(commandNames.length).toBeGreaterThan(1);
+    const palette = await openCommandPalette(PALETTE_QUERY);
+    // The rows on screen, not the plugin's registered commands: a new command
+    // whose name is shorter outranks the refresh ones under a loose query, and
+    // the frame then leads with it under a caption about refreshing.
+    expect(palette.rows).toStrictEqual(REFRESH_COMMAND_ROWS);
+    expect(palette.selectedRow).toBe(REFRESH_COMMAND_ROWS[0]);
     await shootWithSoftKeyboard(1, 'Refresh this view, the visible ones, or every open tab');
   });
 
@@ -155,6 +168,15 @@ describe('mobile store screenshots', () => {
     await shoot(2, 'And a refresh button in every view, top right');
   });
 });
+
+/**
+ * What the palette probe reports back: the rows the frame will show, top to
+ * bottom, and the highlighted one.
+ */
+interface CommandPaletteProbe {
+  readonly rows: readonly string[];
+  readonly selectedRow: null | string;
+}
 
 /**
  * Builds the note the shots are framed on.
@@ -262,11 +284,11 @@ async function findRefreshButton(): Promise<RefreshButtonProbe> {
  * Opens the command palette and filters it to this plugin's commands.
  *
  * @param query - What to type into the palette.
- * @returns The plugin's own command names.
+ * @returns The rows left on screen and the highlighted one.
  */
-async function openCommandPalette(query: string): Promise<string[]> {
+async function openCommandPalette(query: string): Promise<CommandPaletteProbe> {
   return await evalInObsidian({
-    async callback({ app, lib: { waitUntil }, pluginId, query: text, subjectNotePath }) {
+    async callback({ app, lib: { waitUntil }, query: text, subjectNotePath }) {
       const PALETTE_TIMEOUT_IN_MILLISECONDS = 15_000;
       const SETTLE_DELAY_IN_MILLISECONDS = 900;
 
@@ -297,13 +319,22 @@ async function openCommandPalette(query: string): Promise<string[]> {
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);
 
-      // Reported so the shot can assert the plugin's own commands are the ones
-      // on screen, rather than whatever else matched the word.
-      return Object.values(app.commands.commands)
-        .filter((command) => command.id.startsWith(`${pluginId}:`))
-        .map((command) => command.name);
+      // Read off the rendered rows, so the shot asserts what the frame shows:
+      // which commands are on screen, in which order, and which one is lit.
+      // A row's title is the plugin name and the command name in two spans,
+      // and the `: ` between them is drawn by CSS, so it is put back here to
+      // read the row as the frame shows it.
+      function readRow(item: Element | null): null | string {
+        const title = item?.querySelector('.suggestion-title');
+        return title ? [...title.children].map((part) => part.textContent.trim()).join(': ') : null;
+      }
+
+      return {
+        rows: [...document.querySelectorAll('.prompt .suggestion-item')].map((item) => readRow(item) ?? ''),
+        selectedRow: readRow(document.querySelector('.prompt .suggestion-item.is-selected'))
+      };
     },
-    input: { pluginId: PLUGIN_ID, query, subjectNotePath: SUBJECT_NOTE_PATH },
+    input: { query, subjectNotePath: SUBJECT_NOTE_PATH },
     vaultPath: vaultPath()
   });
 }
