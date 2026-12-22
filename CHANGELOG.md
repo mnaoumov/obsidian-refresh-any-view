@@ -319,7 +319,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- shouldUseQuickMarkdownViewRefresh (#7)
+- shouldUseQuickMarkdownViewRefresh ([#7](https://github.com/mnaoumov/obsidian-refresh-any-view/issues/7))
 
 ## 3.3.1
 
@@ -327,7 +327,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Fix manual refresh button (#7)
+- Fix manual refresh button ([#7](https://github.com/mnaoumov/obsidian-refresh-any-view/issues/7))
 
 ## 3.3.0
 
