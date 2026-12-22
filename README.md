@@ -4,6 +4,8 @@
 
 Re-renders any view in place, keeping your scroll position, so content that went stale updates without closing the tab.
 
+> formerly known as `Refresh Preview`, see [Rebranding](#rebranding) section for more details
+
 <!-- markdownlint-disable MD033 -->
 
 <a href="https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/images/films/refresh-view.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-refresh-any-view/HEAD/images/films/refresh-view.png"><img src="images/films/refresh-view.gif" alt="A dashboard block reads a count from another note; the count changes and the dashboard keeps its old render, until one click on Refresh view re-renders it in place" width="600"></picture></a>
@@ -65,7 +67,6 @@ More: [View type](https://mnaoumov.dev/obsidian-refresh-any-view/guides/view-typ
 - [Documentation](https://mnaoumov.dev/obsidian-refresh-any-view/): the demo vault as a website, one guide per feature.
 - [Settings](https://mnaoumov.dev/obsidian-refresh-any-view/guides/settings/): every option, with the setting key it is stored under.
 - [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `refresh-preview`) are hidden by default.
-- [Former name](https://mnaoumov.dev/obsidian-refresh-any-view/#former-name): the plugin was `Refresh Preview`, and its id is still `refresh-preview`.
 - [Changelog](https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/CHANGELOG.md)
 - [Contributing](https://github.com/mnaoumov/obsidian-refresh-any-view/blob/HEAD/CONTRIBUTING.md)
 - [Beta versions](https://github.com/mnaoumov/obsidian-refresh-any-view/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-refresh-any-view).
@@ -80,6 +81,18 @@ More: [View type](https://mnaoumov.dev/obsidian-refresh-any-view/guides/view-typ
 | [`Reload Current File`](https://community.obsidian.md/plugins/reload-current-file) | Polls the active note's file on disk and reloads its content when another program changed it, for network drives and sync folders that Obsidian misses | Re-renders views from what Obsidian already knows; does not poll the disk for missed outside changes |
 
 Last searched for similar plugins on 2026-11-26.
+
+## Rebranding
+
+This plugin was formerly known as `Refresh Preview`.
+
+The plugin learned to refresh any view, not just the preview. That's why it got a new name.
+
+However, for the backward compatibility, the previous id `refresh-preview` is still used internally, so your settings and hotkeys stay the same, and you might find it
+
+- in plugin folder name;
+- in plugin URL;
+- in the [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/) entry under [Documentation](#documentation).
 
 ## Support
 
