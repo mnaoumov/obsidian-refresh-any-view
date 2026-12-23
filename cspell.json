@@ -8,6 +8,7 @@
   "dictionaryDefinitions": [],
   "dictionaries": [],
   "words": [
+    "domutils",
     "frontmatter",
     "GHSA",
     "Invocables",
@@ -34,6 +35,9 @@
     "edgedriver",
     "esbuild",
     "geckodriver"
+  ],
+  "ignoreRegExpList": [
+    "/GHSA(-[0-9a-z]{4}){3}/g"
   ],
   "ignoreWords": [],
   "import": [],
