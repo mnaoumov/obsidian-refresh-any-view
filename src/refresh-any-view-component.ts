@@ -9,6 +9,7 @@ import {
   convertAsyncToSync,
   invokeAsyncSafely
 } from '@mnaoumov/typescript-lib/async';
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import {
   FileView,
   ItemView,
@@ -248,13 +249,12 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
   }
 
   private async executeKeepingFocus(callback: () => Promise<void>): Promise<void> {
-    const activeElement = activeDocument.activeElement;
+    // Every element that can have the focus has `focus()`. A class check would be wrong in a pop-out window before Obsidian 1.16.
+    const activeElement = castTo<HTMLOrSVGElement | null>(activeDocument.activeElement);
     try {
       await callback();
     } finally {
-      if (activeElement?.instanceOf(HTMLElement)) {
-        activeElement.focus();
-      }
+      activeElement?.focus();
     }
   }
 
