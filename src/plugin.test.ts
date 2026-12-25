@@ -8,6 +8,9 @@ import type {
 import { CommandHandlerComponent } from '@mnaoumov/obsidian-lib/command-handlers/command-handler-component';
 import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
+import { OpenDiscussionCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-discussion-command-handler';
+import { OpenFeatureRequestCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-feature-request-command-handler';
+import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import { App } from 'obsidian-test-mocks/obsidian';
@@ -166,28 +169,47 @@ describe('Plugin', () => {
     expect(params.statusBarItemEl).toBeInstanceOf(HTMLElement);
   });
 
-  it('should register all seven command handlers with the command handler component', async () => {
+  it('should register its six command handlers with the command handler component', async () => {
     await createLoadedPlugin();
 
-    // The base separately auto-registers its own handler, so assert the plugin's own registration by its seven handlers rather than the total call count.
+    // The base separately auto-registers its own handler, so assert the plugin's own registration by its six handlers rather than the total call count.
     expect(buildPluginCommandHandlers()).toStrictEqual([
       expect.any(RefreshActiveViewCommandHandler),
       expect.any(RefreshAllVisibleViewsCommandHandler),
       expect.any(RefreshAllOpenViewsCommandHandler),
       expect.any(ToggleAutoRefreshPauseCommandHandler),
       expect.any(CopyActiveViewTypeCommandHandler),
-      expect.any(OpenBugReportCommandHandler),
       expect.any(OpenDemoVaultCommandHandler)
     ]);
   });
+
+  it('should let the settings tab switch the commands in the command palette', async () => {
+    await createLoadedPlugin();
+
+    const params = vi.mocked(PluginSettingsTabComponent).mock.calls[0]?.[0];
+    expect(params?.commandHandlerComponent).toBeInstanceOf(CommandHandlerComponent);
+    expect(params?.gitHubRepo).toBe('mnaoumov/obsidian-refresh-any-view');
+  });
+
+  it('should register the Report a bug, Request a feature and Start a discussion commands', async () => {
+    await createLoadedPlugin();
+
+    const commandHandlers = buildCommandHandlerBatches().flat();
+    for (const HandlerClass of [OpenBugReportCommandHandler, OpenFeatureRequestCommandHandler, OpenDiscussionCommandHandler]) {
+      expect(commandHandlers.filter((commandHandler) => commandHandler instanceof HandlerClass)).toHaveLength(1);
+    }
+  });
 });
+
+function buildCommandHandlerBatches(): CommandHandler[][] {
+  return vi.mocked(CommandHandlerComponent.prototype.registerCommandHandlers).mock.calls
+    .map(([commandHandlerFactory]) => commandHandlerFactory());
+}
 
 // `registerCommandHandlers` takes a factory, and the base registers its
 // own handlers through the same spy — so pick the plugin's own factory by what it builds.
 function buildPluginCommandHandlers(): CommandHandler[] {
-  const commandHandlerBatches = vi.mocked(CommandHandlerComponent.prototype.registerCommandHandlers).mock.calls
-    .map(([commandHandlerFactory]) => commandHandlerFactory());
-  const pluginCommandHandlers = commandHandlerBatches.find((commandHandlers) => commandHandlers.some((commandHandler) => commandHandler instanceof RefreshActiveViewCommandHandler));
+  const pluginCommandHandlers = buildCommandHandlerBatches().find((commandHandlers) => commandHandlers.some((commandHandler) => commandHandler instanceof RefreshActiveViewCommandHandler));
   if (!pluginCommandHandlers) {
     throw new Error('The plugin did not register its own command handlers.');
   }

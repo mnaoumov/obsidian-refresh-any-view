@@ -1,4 +1,3 @@
-import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { PluginDataHandler } from '@mnaoumov/obsidian-lib/data-handler';
@@ -16,7 +15,13 @@ import { PluginSettingsTab } from './plugin-settings-tab.ts';
 import { RefreshAnyViewComponent } from './refresh-any-view-component.ts';
 import { ViewTypeDisplay } from './view-type-display.ts';
 
+const GITHUB_REPO = 'mnaoumov/obsidian-refresh-any-view';
+
 export class Plugin extends PluginBase {
+  protected override getGitHubRepo(): string {
+    return GITHUB_REPO;
+  }
+
   protected override async onloadImpl(): Promise<void> {
     const pluginSettingsComponent = this.addChild(
       new PluginSettingsComponent({
@@ -28,7 +33,8 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new PluginSettingsTabComponent({
-        gitHubRepo: 'mnaoumov/obsidian-refresh-any-view',
+        commandHandlerComponent: this.commandHandlerComponent,
+        gitHubRepo: GITHUB_REPO,
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           plugin: this,
@@ -75,11 +81,6 @@ export class Plugin extends PluginBase {
       new CopyActiveViewTypeCommandHandler({
         refreshAnyViewComponent,
         viewTypeDisplay
-      }),
-      new OpenBugReportCommandHandler({
-        app: this.app,
-        gitHubRepo: 'mnaoumov/obsidian-refresh-any-view',
-        pluginId: this.manifest.id
       }),
       new OpenDemoVaultCommandHandler({
         app: this.app,
