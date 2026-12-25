@@ -13,6 +13,8 @@ import {
 
 import { ViewTypeModal } from './view-type-modal.ts';
 
+const VIEW_TYPE = 'sample-author/AVAILABLE_PLUGINS';
+
 interface ModalSetup {
   readonly copyViewType: ReturnType<typeof vi.fn>;
   readonly modal: ViewTypeModal;
@@ -20,20 +22,11 @@ interface ModalSetup {
 }
 
 describe('ViewTypeModal', () => {
-  it('should show the view type in a read-only text box under a View type title', () => {
+  it('should show the whole view type under a View type title, with no text box to cut it off', () => {
     const { modal } = openModal();
     expect(modal.titleEl.textContent).toBe('View type');
-    const input = modal.contentEl.querySelector('input');
-    expect(input?.value).toBe('map');
-    expect(input?.readOnly).toBe(true);
-  });
-
-  it('should select the text when the text box is focused', () => {
-    const { modal } = openModal();
-    const input = modal.contentEl.querySelector('input');
-    const select = vi.spyOn(castTo<HTMLInputElement>(input), 'select');
-    input?.dispatchEvent(new FocusEvent('focus'));
-    expect(select).toHaveBeenCalled();
+    expect(modal.contentEl.querySelector(':scope .copyable-value-text')?.textContent).toBe(VIEW_TYPE);
+    expect(modal.contentEl.querySelector(':scope input')).toBeNull();
   });
 
   it('should copy the view type from the copy button', async () => {
@@ -42,7 +35,7 @@ describe('ViewTypeModal', () => {
     expect(copyButton?.getAttribute('aria-label')).toBe('Copy');
     copyButton?.click();
     await waitForAllAsyncOperations();
-    expect(copyViewType).toHaveBeenCalledWith('map');
+    expect(copyViewType).toHaveBeenCalledWith(VIEW_TYPE);
   });
 
   it('should close and resolve from the Close button', () => {
@@ -61,7 +54,7 @@ function openModal(): ModalSetup {
     app: castTo<AppOriginal>(App.createConfigured__()),
     copyViewType,
     promiseResolve,
-    viewType: 'map'
+    viewType: VIEW_TYPE
   });
   modal.open();
   return { copyViewType, modal, promiseResolve };

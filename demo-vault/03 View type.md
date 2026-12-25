@@ -4,7 +4,7 @@ Every Obsidian view has a **view type**: `markdown` for a note, `canvas`, `graph
 
 ## See it
 
-Right-click a tab header (or open the tab's **More options** menu) and choose **Show view type**. A dialog shows the type in a read-only box you can select, with a copy button beside it. Press `Escape` or **Close** to dismiss it.
+Right-click a tab header (or open the tab's **More options** menu) and choose **Show view type**. A dialog shows the whole type, wrapped when it is long, with a copy button beside it. Click the type to select all of it. Press `Escape` or **Close** to dismiss it.
 
 ## Copy it
 

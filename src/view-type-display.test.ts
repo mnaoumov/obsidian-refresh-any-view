@@ -79,7 +79,7 @@ describe('ViewTypeDisplay', () => {
       const promise = display.showViewType('map');
 
       const modal = castTo<ViewTypeModal>(onOpenSpy.mock.contexts[0]);
-      expect(modal.contentEl.querySelector('input')?.value).toBe('map');
+      expect(modal.contentEl.querySelector(':scope .copyable-value-text')?.textContent).toBe('map');
       modal.contentEl.querySelector<HTMLElement>('.clickable-icon')?.click();
       await waitForAllAsyncOperations();
       expect(writeText).toHaveBeenCalledWith('map');

@@ -1,11 +1,8 @@
 import type { ModalBaseConstructorParams } from '@mnaoumov/obsidian-lib/modals/modal';
 
 import { ModalBase } from '@mnaoumov/obsidian-lib/modals/modal';
-import { convertAsyncToSync } from '@mnaoumov/typescript-lib/async';
-import {
-  ButtonComponent,
-  Setting
-} from 'obsidian';
+import { CopyableValueComponent } from '@mnaoumov/obsidian-lib/setting-components/copyable-value-component';
+import { ButtonComponent } from 'obsidian';
 
 /**
  * Parameters for {@link ViewTypeModal}.
@@ -23,7 +20,7 @@ export interface ViewTypeModalConstructorParams extends ModalBaseConstructorPara
 }
 
 /**
- * Shows a view type in a read-only text box, with a button that copies it.
+ * Shows a whole view type, wrapped when it is long, with a button that copies it.
  */
 export class ViewTypeModal extends ModalBase<undefined> {
   private readonly copyViewType: (viewType: string) => Promise<unknown>;
@@ -43,21 +40,10 @@ export class ViewTypeModal extends ModalBase<undefined> {
   public override onOpen(): void {
     this.titleEl.setText('View type');
 
-    new Setting(this.contentEl)
-      .addText((text) => {
-        text.setValue(this.viewType);
-        text.inputEl.readOnly = true;
-        text.inputEl.addEventListener('focus', () => {
-          text.inputEl.select();
-        });
-      })
-      .addExtraButton((button) => {
-        button.setIcon('copy');
-        button.setTooltip('Copy');
-        button.onClick(convertAsyncToSync(async () => {
-          await this.copyViewType(this.viewType);
-        }));
-      });
+    // The component lays its container out as a row, so it gets one of its own instead of the modal's content.
+    new CopyableValueComponent(this.contentEl.createDiv())
+      .setValue(this.viewType)
+      .onCopy(this.copyViewType);
 
     const buttonContainerEl = this.contentEl.createDiv({ cls: 'modal-button-container' });
     new ButtonComponent(buttonContainerEl)
