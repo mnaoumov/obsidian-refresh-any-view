@@ -192,3 +192,83 @@ describe('Refresh active view', () => {
     });
   });
 });
+
+describe('Show view type', () => {
+  it.each([
+    { isWrapped: false, viewType: 'sample-author/AVAILABLE_PLUGINS' },
+    { isWrapped: true, viewType: `sample-author/${'AVAILABLE_PLUGINS_'.repeat(5)}` }
+  ])('should show the whole view type in the width of the dialog (wrapped: $isWrapped)', async ({ isWrapped, viewType }) => {
+    const vault = getTemporaryVault();
+
+    const result = await evalInObsidian({
+      async callback({ app, lib: { waitUntil }, obsidianModule: { ItemView }, viewType: type }) {
+        // The copy button and its gap take the rest.
+        const MIN_WIDTH_SHARE = 0.85;
+
+        class LongTypeView extends ItemView {
+          public override getDisplayText(): string {
+            return 'Long type';
+          }
+
+          public override getViewType(): string {
+            return type;
+          }
+        }
+
+        function findMenuItem(): HTMLElement | null {
+          return [...activeDocument.querySelectorAll<HTMLElement>('.menu-item')].find((item) => item.textContent === 'Show view type') ?? null;
+        }
+
+        app.viewRegistry.registerView(type, (leaf) => new LongTypeView(leaf));
+        const leaf = app.workspace.getLeaf(true);
+        try {
+          await leaf.setViewState({ active: true, type });
+          leaf.onOpenTabHeaderMenu(new MouseEvent('contextmenu'), leaf.tabHeaderEl);
+          await waitUntil({
+            message: 'the Show view type menu item to appear',
+            predicate: () => Boolean(findMenuItem())
+          });
+          findMenuItem()?.click();
+
+          await waitUntil({
+            message: 'the view type dialog to open',
+            predicate: () => Boolean(activeDocument.querySelector(':scope .modal .copyable-value-text'))
+          });
+          const valueEl = activeDocument.querySelector<HTMLElement>(':scope .modal .copyable-value-text');
+          const contentEl = valueEl?.closest<HTMLElement>('.modal-content');
+          const closeButton = contentEl?.querySelector<HTMLButtonElement>(':scope .modal-button-container button');
+          if (!valueEl || !contentEl || !closeButton) {
+            throw new Error('The view type dialog is not complete.');
+          }
+
+          const range = activeDocument.createRange();
+          range.selectNodeContents(valueEl);
+          const lineCount = new Set([...range.getClientRects()].map((rect) => rect.top)).size;
+          // Layout widths, not client rects: the dialog is still scaling up as it opens.
+          const widthShare = valueEl.offsetWidth / contentEl.clientWidth;
+          const isCutOff = valueEl.scrollWidth > valueEl.clientWidth || valueEl.scrollHeight > valueEl.clientHeight;
+          closeButton.click();
+
+          return {
+            isCutOff,
+            isFillingDialog: widthShare > MIN_WIDTH_SHARE,
+            isWrapped: lineCount > 1,
+            text: valueEl.textContent
+          };
+        } finally {
+          leaf.detach();
+          app.viewRegistry.unregisterView(type);
+        }
+      },
+      input: { viewType },
+      vaultPath: vault.path
+    });
+
+    expect(result).toEqual({
+      isCutOff: false,
+      isFillingDialog: true,
+      isWrapped,
+      text: viewType
+    });
+  });
+});

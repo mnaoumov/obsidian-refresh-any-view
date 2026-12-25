@@ -58,7 +58,7 @@ More: [Pause and resume auto refresh](https://mnaoumov.dev/obsidian-refresh-any-
 
 ### View type
 
-The include and exclude lists name views by their type. **Show view type** in a tab's menu opens a dialog with the type and a copy button, and the `Refresh Any View: Copy active view type` command copies it straight away.
+The include and exclude lists name views by their type. **Show view type** in a tab's menu opens a dialog with the whole type and a copy button, and the `Refresh Any View: Copy active view type` command copies it straight away.
 
 More: [View type](https://mnaoumov.dev/obsidian-refresh-any-view/guides/view-type/)
 
