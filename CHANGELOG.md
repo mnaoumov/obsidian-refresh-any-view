@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## 3.10.0
+
+This release has 1 new feature, 3 fixes and 5 documentation changes. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **view-type:** show the whole view type in the Show view type dialog
+- **settings:** never save the defaults over settings that could not be read
+- **screenshots:** lead the palette frames with the refresh commands
+
+### Documentation
+
+- **readme:** present the former name the same way as the other renamed plugins
+- **demo-vault:** leave the start-note welcome out of the docs site
+- **changelog:** link issue references
+- **agents:** spell out the separator the palette draws
+- **agents:** record why the palette frames type the full prefix
+
 ## 3.9.0
 
 This release has 1 new feature and 3 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
