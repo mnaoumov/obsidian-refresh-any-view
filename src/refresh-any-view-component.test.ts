@@ -897,7 +897,7 @@ describe('RefreshAnyViewComponent', () => {
       button.remove();
     });
 
-    it('should not focus when the active element is not an HTMLElement', async () => {
+    it('should run the callback when there is no active element', async () => {
       const component = createLoadedComponent();
       vi.spyOn(activeDocument, 'activeElement', 'get').mockReturnValue(null);
       const callback = vi.fn(asyncNoop);
