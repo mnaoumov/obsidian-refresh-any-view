@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 3.11.0
+
+This release has 1 new feature and 1 documentation change. 3 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- Auto-refresh on window focus or calendar day change ([#12](https://github.com/mnaoumov/obsidian-refresh-any-view/issues/12))
+
+### Documentation
+
+- add .env.example with every key of .env
+
 ## 3.10.0
 
 This release has 1 new feature, 3 fixes and 5 documentation changes. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
