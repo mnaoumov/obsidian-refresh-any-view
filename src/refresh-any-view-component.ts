@@ -23,6 +23,10 @@ import {
 import type { PluginSettingsComponent } from './plugin-settings-component.ts';
 import type { ViewTypeDisplay } from './view-type-display.ts';
 
+import {
+  AutoRefreshEvent,
+  AutoRefreshEventComponent
+} from './auto-refresh-event-component.ts';
 import { getNoteAutoRefreshOverride } from './note-auto-refresh-override.ts';
 import { WorkspaceLeafOnOpenTabHeaderMenuPatchComponent } from './patches/workspace-leaf-on-open-tab-header-menu-patch-component.ts';
 import { AutoRefreshMode } from './plugin-settings.ts';
@@ -36,7 +40,7 @@ interface RefreshAnyViewComponentConstructorParams {
 
 export class RefreshAnyViewComponent extends LayoutReadyComponent {
   /**
-   * Whether automatic refresh (timer and file change) is paused. A runtime state only: the settings are never
+   * Whether automatic refresh (timer, file change, day change and window focus) is paused. A runtime state only: the settings are never
    * changed, so resuming restores the configured behavior, and a restart starts unpaused.
    *
    * @returns Whether automatic refresh is paused.
@@ -46,6 +50,7 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
   }
 
   private _isAutoRefreshPaused = false;
+  private readonly autoRefreshEventsMissedWhilePaused = new Set<AutoRefreshEvent>();
   private autoRefreshIntervalId: null | number = null;
   private readonly autoRefreshPauseChangeListeners = new Set<() => void>();
   private readonly filePathsModifiedWhilePaused = new Set<string>();
@@ -66,13 +71,17 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
   }
 
   /**
-   * Whether any automatic refresh is configured: a timer mode other than `Off`, or refresh on file change.
+   * Whether any automatic refresh is configured: a timer mode other than `Off`, or refresh on file change, day change or
+   * window focus.
    *
    * @returns Whether automatic refresh is configured.
    */
   public isAutoRefreshConfigured(): boolean {
     const settings = this.pluginSettingsComponent.settings;
-    return settings.autoRefreshMode !== AutoRefreshMode.Off || settings.shouldAutoRefreshOnFileChange;
+    return settings.autoRefreshMode !== AutoRefreshMode.Off
+      || settings.shouldAutoRefreshOnDayChange
+      || settings.shouldAutoRefreshOnFileChange
+      || settings.shouldAutoRefreshOnWindowFocus;
   }
 
   /**
@@ -175,11 +184,12 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
 
   /**
    * Pauses automatic refresh, or resumes it. Resuming refreshes once what automatic refresh would have
-   * refreshed meanwhile: the views the timer covers, and the views of files changed while paused.
+   * refreshed meanwhile: the views the timer covers, the views of files changed while paused, and the views of a day
+   * change or window focus missed while paused.
    *
    * Ported from `Dataview Toggle` (https://github.com/p1tt1/obsidian-dataview-toggle, MIT, copyright (c) 2026
    * p1tt1; the full notice is in `toggle-auto-refresh-pause-command-handler.ts`), its `toggle` in `src/main.ts`,
-   * and generalized from pausing `Dataview` to pausing this plugin's own timer and file-change refresh.
+   * and generalized from pausing `Dataview` to pausing this plugin's own automatic refresh.
    */
   public async toggleAutoRefreshPause(): Promise<void> {
     this._isAutoRefreshPaused = !this._isAutoRefreshPaused;
@@ -197,12 +207,14 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
 
     const modifiedFilePaths = new Set(this.filePathsModifiedWhilePaused);
     this.filePathsModifiedWhilePaused.clear();
+    const missedEvents = [...this.autoRefreshEventsMissedWhilePaused].filter(($event) => this.isAutoRefreshEventEnabled($event));
+    this.autoRefreshEventsMissedWhilePaused.clear();
     await this.refreshViews((view) => {
       if (!this.canAutoRefreshView(view)) {
         return false;
       }
 
-      if (this.isMatchingAutoRefreshMode(view)) {
+      if (this.isMatchingAutoRefreshMode(view) || this.isMatchingAutoRefreshEvents(view, missedEvents)) {
         return true;
       }
 
@@ -224,6 +236,7 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
       })
     );
 
+    this.addChild(new AutoRefreshEventComponent({ app: this.app, onEvents: this.handleAutoRefreshEvents.bind(this) }));
     this.addChild(new WorkspaceLeafOnOpenTabHeaderMenuPatchComponent(this, this.viewTypeDisplay));
   }
 
@@ -274,6 +287,22 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
     return getNoteAutoRefreshOverride(frontmatter, this.pluginSettingsComponent.settings.autoRefreshFrontmatterPropertyName);
   }
 
+  private handleAutoRefreshEvents(events: readonly AutoRefreshEvent[]): void {
+    const enabledEvents = events.filter(($event) => this.isAutoRefreshEventEnabled($event));
+    if (enabledEvents.length === 0) {
+      return;
+    }
+
+    if (this._isAutoRefreshPaused) {
+      for (const $event of enabledEvents) {
+        this.autoRefreshEventsMissedWhilePaused.add($event);
+      }
+      return;
+    }
+
+    invokeAsyncSafely(() => this.refreshViews((view) => this.isMatchingAutoRefreshEvents(view, enabledEvents) && this.canAutoRefreshView(view)));
+  }
+
   private handleLayoutChange(): void {
     const itemView = this.app.workspace.getActiveViewOfType(ItemView);
     if (!itemView || this.itemViews.has(itemView)) {
@@ -299,6 +328,31 @@ export class RefreshAnyViewComponent extends LayoutReadyComponent {
     }
 
     invokeAsyncSafely(() => this.refreshViews((view) => view instanceof FileView && view.file === file && this.canAutoRefreshView(view)));
+  }
+
+  private isAutoRefreshEventEnabled($event: AutoRefreshEvent): boolean {
+    const settings = this.pluginSettingsComponent.settings;
+    return $event === AutoRefreshEvent.DayChange ? settings.shouldAutoRefreshOnDayChange : settings.shouldAutoRefreshOnWindowFocus;
+  }
+
+  /**
+   * Whether any of the events refreshes the view. They follow the auto refresh mode. When it is `Off`, a day change
+   * covers every open view, so a background tab does not keep yesterday's content, and a window focus every visible one.
+   *
+   * @param view - The view.
+   * @param events - The events.
+   * @returns Whether to refresh the view.
+   */
+  private isMatchingAutoRefreshEvents(view: View, events: readonly AutoRefreshEvent[]): boolean {
+    if (events.length === 0) {
+      return false;
+    }
+
+    if (this.pluginSettingsComponent.settings.autoRefreshMode !== AutoRefreshMode.Off) {
+      return this.isMatchingAutoRefreshMode(view);
+    }
+
+    return events.includes(AutoRefreshEvent.DayChange) || this.isVisibleView(view);
   }
 
   private isMatchingAutoRefreshMode(view: View): boolean {

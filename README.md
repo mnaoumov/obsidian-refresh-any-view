@@ -14,7 +14,7 @@ Re-renders any view in place, keeping your scroll position, so content that went
 
 - A refresh button on every view, and commands for the active view, every visible view or every open view.
 - Your scroll position survives the refresh.
-- Automatic refresh on file change or on a timer, with a per-note opt-out or opt-in property.
+- Automatic refresh on file change, on a timer, on a new day or when you return to Obsidian, with a per-note opt-out or opt-in property.
 - One command or a status-bar click pauses auto refresh while you type or read.
 - Shows and copies a view's type, for the include and exclude lists.
 
@@ -46,7 +46,7 @@ More: [Refresh a view](https://mnaoumov.dev/obsidian-refresh-any-view/guides/ref
 
 ### Refresh automatically
 
-Content that should not wait for you can refresh on its own: on a timer, for the active, visible or open views, or whenever a file changes. A note opts out with `auto-refresh: false` in its properties, or opts in with `auto-refresh: true` when its view type is excluded.
+Content that should not wait for you can refresh on its own: on a timer, for the active, visible or open views, whenever a file changes, when a new day starts, or when you return to Obsidian from another application. The new-day refresh keeps a view filtered by today's date correct when Obsidian stays open overnight. A note opts out with `auto-refresh: false` in its properties, or opts in with `auto-refresh: true` when its view type is excluded.
 
 More: [Settings](https://mnaoumov.dev/obsidian-refresh-any-view/guides/settings/)
 

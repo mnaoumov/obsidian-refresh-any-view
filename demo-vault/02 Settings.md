@@ -35,16 +35,40 @@ Manual equivalent: turn **Should auto refresh on file change** off again and set
   - how often the timer fires while `autoRefreshMode` is not `Off` (a short interval may cause UI flickering).
 - `shouldAutoRefreshOnFileChange`
   - also refresh a file's views whenever that file changes on disk.
+- `shouldAutoRefreshOnDayChange`
+  - refresh once when the local calendar day changes, also when Obsidian wakes up or regains focus after midnight. Turn it on for a view that depends on today's date, such as a `Bases` view filtered by `today()`, if you leave Obsidian open overnight.
+- `shouldAutoRefreshOnWindowFocus`
+  - refresh when you return to Obsidian from another application. Switching tabs, or moving between Obsidian's own windows, does not count.
 - `shouldAutoRefreshMarkdownViewInSourceMode`
   - include Markdown views that are in source/editing mode in auto refresh (off by default so typing is not disturbed).
 
+The day change and the window focus work with or without the timer. When `autoRefreshMode` is set, they refresh the views it names. When it is `Off`, the day change refreshes every open view, and the window focus every visible one.
+
+```code-button
+---
+caption: Refresh on a new day and when you return to Obsidian
+---
+await require('/demoSetup.ts').changeSettings(app, { shouldAutoRefreshOnDayChange: true, shouldAutoRefreshOnWindowFocus: true });
+```
+
+Manual equivalent: turn on **Should auto refresh on day change** and **Should auto refresh on window focus**. To see the second one, switch to another application and back.
+
+```code-button
+---
+caption: Turn both off again
+---
+await require('/demoSetup.ts').changeSettings(app, { shouldAutoRefreshOnDayChange: false, shouldAutoRefreshOnWindowFocus: false });
+```
+
+Manual equivalent: turn both settings off again.
+
 ## Pause and resume auto refresh
 
-Auto refresh can get in the way while you type or read. Instead of changing the settings and changing them back, pause it: run the `Refresh Any View: Pause or resume auto refresh` command, or click the **Auto refresh: on** item in the status bar (desktop only). The status bar then says **Auto refresh: paused**, and neither the timer nor a file change refreshes anything.
+Auto refresh can get in the way while you type or read. Instead of changing the settings and changing them back, pause it: run the `Refresh Any View: Pause or resume auto refresh` command, or click the **Auto refresh: on** item in the status bar (desktop only). The status bar then says **Auto refresh: paused**, and nothing refreshes by itself: not on the timer, a file change, a new day or a return to Obsidian.
 
 Run the same command, or click the status bar again, to resume. Your settings were never touched, so auto refresh works exactly as configured again, and it refreshes once straight away to catch up on whatever changed while it was paused. The pause lasts until you resume it or restart Obsidian.
 
-The command and the status-bar item appear only while `autoRefreshMode` is not `Off` or `shouldAutoRefreshOnFileChange` is on, or while auto refresh is paused.
+The command and the status-bar item appear only while some auto refresh is turned on (`autoRefreshMode` is not `Off`, or one of the `shouldAutoRefreshOn...` settings is on), or while auto refresh is paused.
 
 ```code-button
 ---
@@ -62,7 +86,7 @@ Manual equivalent: `Refresh Any View: Pause or resume auto refresh` in the Comma
 - `excludeViewTypesForAutoRefresh`
   - view types to never auto-refresh.
 - `autoRefreshFrontmatterPropertyName`
-  - the note property (the YAML frontmatter at the top of the note) a single note uses to override the lists above (default `auto-refresh`). `auto-refresh: false` keeps that note out of timer and file-change refresh; `auto-refresh: true` auto-refreshes it even when its view type is excluded. Leave the setting empty to ignore the property.
+  - the note property (the YAML frontmatter at the top of the note) a single note uses to override the lists above (default `auto-refresh`). `auto-refresh: false` keeps that note out of every auto refresh; `auto-refresh: true` auto-refreshes it even when its view type is excluded. Leave the setting empty to ignore the property.
 
 ## Deferred views
 

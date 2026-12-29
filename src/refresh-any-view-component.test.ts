@@ -11,6 +11,7 @@ import {
   noopAsync
 } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+import { waitForAllAsyncOperations } from '@mnaoumov/typescript-test-toolkit/async-operation-tracking';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
   App,
@@ -32,6 +33,7 @@ import {
 import type { PluginSettingsComponent } from './plugin-settings-component.ts';
 import type { ViewTypeDisplay } from './view-type-display.ts';
 
+import { AutoRefreshEvent } from './auto-refresh-event-component.ts';
 import {
   AutoRefreshMode,
   PluginSettings
@@ -85,6 +87,7 @@ interface LeafStubSpec {
 interface Testable {
   readonly canAutoRefreshView: (view: ViewOriginal) => boolean;
   readonly executeKeepingFocus: (callback: () => Promise<void>) => Promise<void>;
+  readonly handleAutoRefreshEvents: (events: readonly AutoRefreshEvent[]) => void;
   readonly handleLayoutChange: () => void;
   readonly handleModify: (file: TAbstractFile) => void;
   readonly isMatchingAutoRefreshMode: (view: ViewOriginal) => boolean;
@@ -715,6 +718,14 @@ describe('RefreshAnyViewComponent', () => {
       expect(component.isAutoRefreshConfigured()).toBe(true);
 
       mockSettings.shouldAutoRefreshOnFileChange = false;
+      mockSettings.shouldAutoRefreshOnDayChange = true;
+      expect(component.isAutoRefreshConfigured()).toBe(true);
+
+      mockSettings.shouldAutoRefreshOnDayChange = false;
+      mockSettings.shouldAutoRefreshOnWindowFocus = true;
+      expect(component.isAutoRefreshConfigured()).toBe(true);
+
+      mockSettings.shouldAutoRefreshOnWindowFocus = false;
       mockSettings.autoRefreshMode = AutoRefreshMode.ActiveView;
       expect(component.isAutoRefreshConfigured()).toBe(true);
     });
@@ -865,6 +876,132 @@ describe('RefreshAnyViewComponent', () => {
       await component.toggleAutoRefreshPause();
 
       expect(rebuildView).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('auto refresh events', () => {
+    interface OpenViews {
+      readonly hiddenRebuildView: ReturnType<typeof vi.fn>;
+      readonly visibleRebuildView: ReturnType<typeof vi.fn>;
+    }
+
+    function openViews(): OpenViews {
+      const hiddenRebuildView = vi.fn(asyncNoop);
+      const hiddenLeaf = createLeafStub({ isVisible: false, rebuildView: hiddenRebuildView });
+      hiddenLeaf.view = createGenericView({ viewType: 'hidden' }, hiddenLeaf);
+      const visibleRebuildView = vi.fn(asyncNoop);
+      const visibleLeaf = createLeafStub({ isVisible: true, rebuildView: visibleRebuildView });
+      visibleLeaf.view = createGenericView({ viewType: 'visible' }, visibleLeaf);
+      iterateAllLeaves.mockImplementation((callback: (leaf: WorkspaceLeafOriginal) => void) => {
+        callback(hiddenLeaf);
+        callback(visibleLeaf);
+      });
+      return { hiddenRebuildView, visibleRebuildView };
+    }
+
+    it('should do nothing when the settings are off', async () => {
+      const component = createLoadedComponent();
+      const { hiddenRebuildView, visibleRebuildView } = openViews();
+
+      testable(component).handleAutoRefreshEvents([AutoRefreshEvent.DayChange, AutoRefreshEvent.WindowFocus]);
+      await waitForAllAsyncOperations();
+
+      expect(hiddenRebuildView).not.toHaveBeenCalled();
+      expect(visibleRebuildView).not.toHaveBeenCalled();
+    });
+
+    it('should refresh every open view on a day change with the timer off', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnDayChange = true;
+      const { hiddenRebuildView, visibleRebuildView } = openViews();
+
+      testable(component).handleAutoRefreshEvents([AutoRefreshEvent.DayChange]);
+      await waitForAllAsyncOperations();
+
+      expect(hiddenRebuildView).toHaveBeenCalledTimes(1);
+      expect(visibleRebuildView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should refresh only visible views on a window focus with the timer off', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnWindowFocus = true;
+      const { hiddenRebuildView, visibleRebuildView } = openViews();
+
+      testable(component).handleAutoRefreshEvents([AutoRefreshEvent.WindowFocus]);
+      await waitForAllAsyncOperations();
+
+      expect(hiddenRebuildView).not.toHaveBeenCalled();
+      expect(visibleRebuildView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should refresh each view once when both events happen together', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnDayChange = true;
+      mockSettings.shouldAutoRefreshOnWindowFocus = true;
+      const { hiddenRebuildView, visibleRebuildView } = openViews();
+
+      testable(component).handleAutoRefreshEvents([AutoRefreshEvent.DayChange, AutoRefreshEvent.WindowFocus]);
+      await waitForAllAsyncOperations();
+
+      expect(hiddenRebuildView).toHaveBeenCalledTimes(1);
+      expect(visibleRebuildView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should follow the auto refresh mode when one is set', async () => {
+      const component = createLoadedComponent();
+      mockSettings.autoRefreshMode = AutoRefreshMode.AllVisibleViews;
+      mockSettings.shouldAutoRefreshOnDayChange = true;
+      const { hiddenRebuildView, visibleRebuildView } = openViews();
+
+      testable(component).handleAutoRefreshEvents([AutoRefreshEvent.DayChange]);
+      await waitForAllAsyncOperations();
+
+      expect(hiddenRebuildView).not.toHaveBeenCalled();
+      expect(visibleRebuildView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should respect the excluded view types', async () => {
+      const component = createLoadedComponent();
+      mockSettings.excludeViewTypesForAutoRefresh = ['visible'];
+      mockSettings.shouldAutoRefreshOnDayChange = true;
+      const { hiddenRebuildView, visibleRebuildView } = openViews();
+
+      testable(component).handleAutoRefreshEvents([AutoRefreshEvent.DayChange]);
+      await waitForAllAsyncOperations();
+
+      expect(hiddenRebuildView).toHaveBeenCalledTimes(1);
+      expect(visibleRebuildView).not.toHaveBeenCalled();
+    });
+
+    it('should hold an event back while paused and catch up once on resume', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnDayChange = true;
+      const { hiddenRebuildView } = openViews();
+
+      await component.toggleAutoRefreshPause();
+      testable(component).handleAutoRefreshEvents([AutoRefreshEvent.DayChange]);
+      await waitForAllAsyncOperations();
+      expect(hiddenRebuildView).not.toHaveBeenCalled();
+
+      await component.toggleAutoRefreshPause();
+      expect(hiddenRebuildView).toHaveBeenCalledTimes(1);
+
+      await component.toggleAutoRefreshPause();
+      await component.toggleAutoRefreshPause();
+      expect(hiddenRebuildView).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not catch up on resume once the setting is turned off', async () => {
+      const component = createLoadedComponent();
+      mockSettings.shouldAutoRefreshOnDayChange = true;
+      const { hiddenRebuildView } = openViews();
+
+      await component.toggleAutoRefreshPause();
+      testable(component).handleAutoRefreshEvents([AutoRefreshEvent.DayChange]);
+      mockSettings.shouldAutoRefreshOnDayChange = false;
+      await component.toggleAutoRefreshPause();
+
+      expect(hiddenRebuildView).not.toHaveBeenCalled();
     });
   });
 
@@ -1123,7 +1260,9 @@ function resetSettings(): void {
   mockSettings.excludeViewTypesForAutoRefresh = [];
   mockSettings.includeViewTypesForAutoRefresh = [];
   mockSettings.shouldAutoRefreshMarkdownViewInSourceMode = defaults.shouldAutoRefreshMarkdownViewInSourceMode;
+  mockSettings.shouldAutoRefreshOnDayChange = defaults.shouldAutoRefreshOnDayChange;
   mockSettings.shouldAutoRefreshOnFileChange = defaults.shouldAutoRefreshOnFileChange;
+  mockSettings.shouldAutoRefreshOnWindowFocus = defaults.shouldAutoRefreshOnWindowFocus;
   mockSettings.shouldLoadDeferredViewsOnAutoRefresh = defaults.shouldLoadDeferredViewsOnAutoRefresh;
   mockSettings.shouldLoadDeferredViewsOnStart = defaults.shouldLoadDeferredViewsOnStart;
   mockSettings.shouldUseQuickMarkdownViewRefresh = defaults.shouldUseQuickMarkdownViewRefresh;

@@ -32,3 +32,9 @@ The mobile frames are captured by **two different routes**, and which route a fr
 
 - **The palette shots type `Refresh Any View: Refresh`, not `Refresh`.** Every command of the plugin matches a bare `Refresh` the same way, through its `Refresh Any View:` prefix, and on a tie the palette ranks the shortest name first. So each new command with a short name (`Report a bug`, `Open demo vault`) took the top row of a frame captioned about refreshing. The verb after the prefix leaves only the refresh commands.
 - **Both suites assert the rows the palette RENDERS and the highlighted one**, not the plugin's registered commands, so a new command that gets onto the frame fails the capture instead of shipping. A row's title is two spans, the plugin name and the command name, and the colon and space between them are drawn by CSS, so the probe joins the spans with a colon and a space to read the row as the frame shows it. Reading `textContent` alone gives `Refresh Any ViewRefresh active view`.
+
+## Telling a return to Obsidian from a focus move inside it
+
+`AutoRefreshEventComponent` uses the DOM `focus` and `blur` events only as a cue to look, and never as the answer. Measured in Obsidian 1.16.2: a click into an embedded web page (`<webview>`) blurs the main window and turns `document.hasFocus()` to `false`, while Obsidian is still the focused application. A move to a pop-out window or to Settings in its own window blurs the main window too. Electron's `BrowserWindow.getFocusedWindow()` stays set through all of them, so it decides on desktop, and `hasFocus()` is only the mobile fallback.
+
+A switch to another application from inside such a web page fires no event on any Obsidian window, so the 10-second day poll checks the focus as well.

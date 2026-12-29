@@ -20,7 +20,9 @@ interface DemoSettingsPatch {
   readonly autoRefreshIntervalInSeconds?: number;
   readonly autoRefreshMode?: string;
   readonly shouldAutoRefreshMarkdownViewInSourceMode?: boolean;
+  readonly shouldAutoRefreshOnDayChange?: boolean;
   readonly shouldAutoRefreshOnFileChange?: boolean;
+  readonly shouldAutoRefreshOnWindowFocus?: boolean;
   readonly shouldUseQuickMarkdownViewRefresh?: boolean;
 }
 
