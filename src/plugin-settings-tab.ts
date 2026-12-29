@@ -29,6 +29,34 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
+          f.appendText('Whether to auto refresh once when the local calendar day changes, so content that depends on the current date stays correct.');
+          f.createEl('br');
+          f.appendText('Refreshes the views chosen in the auto refresh mode, or all open views when the mode is off.');
+        }),
+        name: 'Should auto refresh on day change',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldAutoRefreshOnDayChange', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Whether to auto refresh when you return to Obsidian from another application.');
+          f.createEl('br');
+          f.appendText('Refreshes the views chosen in the auto refresh mode, or all visible views when the mode is off.');
+          f.createEl('br');
+          f.appendText('⚠️ This may cause flickering or losing some UI state such as the cursor position.');
+        }),
+        name: 'Should auto refresh on window focus',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldAutoRefreshOnWindowFocus', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
           f.appendText('How to auto refresh the view.');
           f.createEl('br');
           f.appendText('⚠️ This may cause flickering or losing some UI state such as the cursor position.');

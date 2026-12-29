@@ -13,7 +13,9 @@ export class PluginSettings {
   public excludeViewTypesForAutoRefresh: readonly string[] = [];
   public includeViewTypesForAutoRefresh: readonly string[] = [];
   public shouldAutoRefreshMarkdownViewInSourceMode = false;
+  public shouldAutoRefreshOnDayChange = false;
   public shouldAutoRefreshOnFileChange = false;
+  public shouldAutoRefreshOnWindowFocus = false;
   public shouldLoadDeferredViewsOnAutoRefresh = false;
   public shouldLoadDeferredViewsOnStart = false;
   public shouldUseQuickMarkdownViewRefresh = true;
