@@ -54,6 +54,7 @@ export class AutoRefreshEventComponent extends AllWindowsEventComponent {
 
     this.registerAllWindowsDomEvent({ callback: this.scheduleCheck.bind(this), type: 'blur' });
     this.registerAllWindowsDomEvent({ callback: this.scheduleCheck.bind(this), type: 'focus' });
+    this.registerAllDocumentsDomEvent({ callback: this.scheduleCheck.bind(this), type: 'visibilitychange' });
     this.register(this.cancelScheduledCheck.bind(this));
 
     // A short poll rather than one timeout set for midnight, which would be late after sleep or a clock change. It also
@@ -105,14 +106,15 @@ export class AutoRefreshEventComponent extends AllWindowsEventComponent {
 }
 
 /**
- * Whether any Obsidian window has the focus. On desktop Electron answers for all of them, including Settings in its own
- * window and a window whose embedded web page has the focus. Mobile has no Electron and only one window.
+ * Whether Obsidian is the application in use. On desktop Electron answers for all its windows, including Settings in its
+ * own window and a window whose embedded web page has the focus. Mobile has no Electron and only one window, which is
+ * hidden while another application is in front. Its `document.hasFocus()` stays `true` even then, so it cannot tell.
  *
- * @returns Whether Obsidian has the focus.
+ * @returns Whether Obsidian is in use.
  */
 function checkAppFocused(): boolean {
   const { electron } = castTo<MaybeElectronGlobal>(window);
-  return electron ? electron.remote.BrowserWindow.getFocusedWindow() !== null : activeDocument.hasFocus();
+  return electron ? electron.remote.BrowserWindow.getFocusedWindow() !== null : !activeDocument.hidden;
 }
 
 function getCalendarDate(): string {
