@@ -21,15 +21,15 @@ const SETTLE_IN_MILLISECONDS = 100;
 
 let app: AppOriginal;
 let component: AutoRefreshEventComponent;
-let isDocumentFocused: boolean;
+let isDocumentHidden: boolean;
 let onEvents: ReturnType<typeof vi.fn<(events: readonly AutoRefreshEvent[]) => void>>;
 
 describe('AutoRefreshEventComponent', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 1, 23, 0, 0));
-    isDocumentFocused = true;
-    vi.spyOn(document, 'hasFocus').mockImplementation(() => isDocumentFocused);
+    isDocumentHidden = false;
+    vi.spyOn(document, 'hidden', 'get').mockImplementation(() => isDocumentHidden);
     onEvents = vi.fn();
     app = App.createConfigured__().asOriginalType__();
     component = new AutoRefreshEventComponent({ app, onEvents });
@@ -71,6 +71,18 @@ describe('AutoRefreshEventComponent', () => {
     expect(onEvents.mock.calls).toEqual([[[AutoRefreshEvent.DayChange, AutoRefreshEvent.WindowFocus]]]);
   });
 
+  it('should report a return on mobile when the page shows up only after the focus event', () => {
+    switchFocus(false);
+    window.dispatchEvent(new Event('focus'));
+    vi.advanceTimersByTime(SETTLE_IN_MILLISECONDS);
+    expect(onEvents).not.toHaveBeenCalled();
+
+    isDocumentHidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(SETTLE_IN_MILLISECONDS);
+    expect(onEvents.mock.calls).toEqual([[[AutoRefreshEvent.WindowFocus]]]);
+  });
+
   it('should not report a move between two Obsidian windows', () => {
     window.dispatchEvent(new Event('blur'));
     window.dispatchEvent(new Event('focus'));
@@ -82,7 +94,7 @@ describe('AutoRefreshEventComponent', () => {
     const getFocusedWindow = vi.fn((): null | object => ({}));
     vi.stubGlobal('electron', castTo<typeof window.electron>({ remote: { BrowserWindow: { getFocusedWindow } } }));
 
-    // The focus is in an embedded web page or in Settings: the document has lost it, Obsidian has not.
+    // The main window is minimized while a pop-out window has the focus: the page is hidden, Obsidian is in use.
     switchFocus(false);
     switchFocus(true);
     expect(onEvents).not.toHaveBeenCalled();
@@ -96,8 +108,8 @@ describe('AutoRefreshEventComponent', () => {
 
   it('should drop a scheduled check on unload', () => {
     switchFocus(false);
-    isDocumentFocused = true;
-    window.dispatchEvent(new Event('focus'));
+    isDocumentHidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
     component.unload();
     vi.advanceTimersByTime(POLL_IN_MILLISECONDS);
     expect(onEvents).not.toHaveBeenCalled();
@@ -105,7 +117,7 @@ describe('AutoRefreshEventComponent', () => {
 });
 
 function switchFocus(isFocused: boolean): void {
-  isDocumentFocused = isFocused;
+  isDocumentHidden = !isFocused;
   window.dispatchEvent(new Event(isFocused ? 'focus' : 'blur'));
   vi.advanceTimersByTime(SETTLE_IN_MILLISECONDS);
 }
