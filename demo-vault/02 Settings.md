@@ -9,7 +9,7 @@ Open **Settings -> Community plugins -> `Refresh Any View`** to configure automa
 
 Two of them are worth trying rather than reading. Both buttons apply live - the plugin's own settings component saves them, so there is no reload and no lost state:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Also refresh a file's views when the file changes on disk
 ---
@@ -18,7 +18,7 @@ await require('/demoSetup.ts').changeSettings(app, { shouldAutoRefreshOnFileChan
 
 Manual equivalent: turn on **Should auto refresh on file change** below.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Restore both auto-refresh defaults
 ---
@@ -44,7 +44,7 @@ Manual equivalent: turn **Should auto refresh on file change** off again and set
 
 The day change and the window focus work with or without the timer. When `autoRefreshMode` is set, they refresh the views it names. When it is `Off`, the day change refreshes every open view, and the window focus every visible one.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Refresh on a new day and when you return to Obsidian
 ---
@@ -53,7 +53,7 @@ await require('/demoSetup.ts').changeSettings(app, { shouldAutoRefreshOnDayChang
 
 Manual equivalent: turn on **Should auto refresh on day change** and **Should auto refresh on window focus**. To see the second one, switch to another application and back.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn both off again
 ---
@@ -70,7 +70,7 @@ Run the same command, or click the status bar again, to resume. Your settings we
 
 The command and the status-bar item appear only while some auto refresh is turned on (`autoRefreshMode` is not `Off`, or one of the `shouldAutoRefreshOn...` settings is on), or while auto refresh is paused.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Pause or resume auto refresh
 ---

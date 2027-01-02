@@ -21,7 +21,7 @@ The plugin gives you a toolbar button and three commands:
 
 First open this note in **Reading** mode:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open this note in Reading mode
 ---
@@ -32,7 +32,7 @@ Manual equivalent: switch the note (or any note) to Reading mode with the book i
 
 Then refresh it:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Refresh this note in place
 ---
@@ -49,7 +49,7 @@ The refresh commands work on any view, but to *see* what they fix you need conte
 
 This vault cannot bundle `Dataview` - it is another author's plugin - so the button installs it from Obsidian's own Community plugins registry:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable Dataview
 ---
@@ -66,7 +66,7 @@ dv.span(new Date().toString());
 
 Now refresh the view and watch the timestamp move:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Refresh active view
 ---
@@ -79,7 +79,7 @@ Manual equivalent: click the circular-arrows button in this view's top-right too
 
 Rather than clicking each time, let the plugin re-render on a timer:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Auto-refresh the active view every 2 seconds
 ---
@@ -90,7 +90,7 @@ Manual equivalent: set **Auto refresh mode** to `ActiveView` and **Auto refresh 
 
 Back in Reading mode, the timestamp now updates by itself. When you have seen enough, put it back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn auto refresh off again
 ---

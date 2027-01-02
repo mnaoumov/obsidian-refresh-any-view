@@ -10,7 +10,7 @@ Right-click a tab header (or open the tab's **More options** menu) and choose **
 
 The `Refresh Any View: Copy active view type` command copies the type of the focused view and shows a notice naming what it copied. It is hidden from the Command Palette while no view is focused.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Copy the view type of this note
 ---
